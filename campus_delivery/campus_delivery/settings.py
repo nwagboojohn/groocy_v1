@@ -155,10 +155,11 @@ STATIC_URL = 'static/'
 STATIC_URL = '/static/'
 # This tells Django where to find your static folder in development
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
+    BASE_DIR / 'Groocy' / 'static',
 ]
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 
 # This tells WhiteNoise to aggressively compress and cache your assets
 STORAGES = {
