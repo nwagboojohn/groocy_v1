@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-f_0c%z837mvcp5dj14lved^35ne!c8xhz1-9p7c@e@ix_$#^8-'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['.onrender.com', 'localhost', '127.0.0.1']
 
@@ -124,18 +124,6 @@ LOGIN_REDIRECT_URL = 'home'
 # Tell Django where to go after logging out
 LOGOUT_REDIRECT_URL = 'landing'
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
-
-STATIC_URL = 'static/'
-
-STATIC_URL = '/static/'
-# This tells Django where to find your static folder in development
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
-]
-
 env = environ.Env()
 # Read the .env file
 environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
@@ -154,8 +142,30 @@ DEBUG = env.bool('DEBUG', default=False)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.1/howto/static-files/
+
+STATIC_URL = 'static/'
+
+STATIC_URL = '/static/'
+# This tells Django where to find your static folder in development
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# This tells WhiteNoise to aggressively compress and cache your assets
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
