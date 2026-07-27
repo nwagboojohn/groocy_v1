@@ -1,0 +1,482 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | Groocy</title>
+    <!-- Boxicons for the professional look -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="shortcut icon" href="{% static 'images/groocy-head-logo.png' %}" type="image/x-icon">
+    <style>
+        :root {
+            --primary: #27ae60;
+            --primary-light: #e8f5e9;
+            --text-main: #1a1a1a;
+            --text-muted: #757575;
+            --bg-body: #f4f7f6;
+            --danger: #e74c3c;
+            --card-bg: #ffffff;
+            --border-color: #eee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- Container Centering & Polish --- */
+        .track-container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            padding: 32px;
+            overflow: hidden;
+        }
+
+        /* --- Header Section --- */
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .timer-box #timer-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        #main-timer {
+            font-size: 1.75rem;
+            color: var(--text-main);
+            font-weight: 800;
+        }
+
+        .courier-info {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .courier-section {
+            text-align: right;
+        }
+
+        .courier-badge {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .mini-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* --- Professional Timeline --- */
+        .timeline {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            padding-bottom: 30px;
+            position: relative;
+        }
+
+        /* The vertical line logic */
+        .step::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 40px;
+            height: calc(100% - 40px);
+            width: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .step:last-child::before {
+            display: none;
+        }
+
+        .step .icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #ccc;
+            z-index: 2;
+            transition: all 0.4s ease;
+        }
+
+        .step.active .icon {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Pulse animation for the most recent active step */
+        .step.active:not(.completed) .icon {
+            box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+
+        .step.active::before {
+            background: var(--primary);
+        }
+
+        .step .text h4 {
+            font-size: 1rem;
+            color: #ccc;
+            margin-bottom: 2px;
+            transition: color 0.4s ease;
+        }
+
+        .step.active .text h4 {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .step .text small {
+            color: #ccc;
+            font-size: 0.8rem;
+        }
+
+        .step.active .text small {
+            color: var(--text-muted);
+        }
+
+        /* --- Action Buttons --- */
+        .actions {
+            display: flex !important;
+            flex-direction: row !important; /* Forces same line */
+            gap: 10px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .actions .btn {
+            flex: 1; /* Makes buttons equal width */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-cancel { background: #fde4e4; color: var(--danger); border: 1px solid rgb(255, 207, 207); }
+        .btn-cancel:hover { background: #fcd6d6; }
+        
+        .btn-home { background: var(--text-main); color: white; }
+
+        .back-home-link {
+            display: block;
+            text-align: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .back-home-link:hover { color: var(--primary); }
+
+        #reorder-btn.disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            .track-container {
+                max-width: 100%;
+                border-radius: 0;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="track-container">
+        <div class="track-header">
+            <div class="timer-box">
+                <span id="timer-label">Estimated Arrival</span>
+                <h2 id="main-timer">15:00</h2>
+            </div>
+            <div class="courier-section">
+                <div class="courier-badge">
+                    <div class="mini-avatar">{{ order.courier.username|slice:":1"|upper }}</div>
+                    <strong>{{ order.courier.username|default:"Assigning..." }}</strong>
+                </div>
+                <small style="color: var(--text-muted)">Your Courier</small>
+            </div>
+        </div>
+
+        <div class="timeline">
+            <!-- Stage 1 -->
+            <div class="step active">
+                <div class="icon"><i class='bx bxs-check-circle'></i></div>
+                <div class="text">
+                    <h4>Order Accepted</h4>
+                    <small id="time-accepted">{{ order.accepted_at|time:"g:i A" }}</small>
+                </div>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="step {% if order.packing_at %}active{% endif %}" id="step-packing">
+                <div class="icon"><i class='bx bxs-package'></i></div>
+                <div class="text">
+                    <h4>Packing Order</h4>
+                    <small id="time-packing">{{ order.packing_at|time:"g:i A"|default:"Waiting..." }}</small>
+                </div>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="step {% if order.transit_at %}active{% endif %}" id="step-transit">
+                <div class='icon'>
+                    <svg  xmlns="http://www.w3.org/2000/svg" width="24" height="24"  
+                        fill="currentColor" viewBox="0 0 24 24" >
+                        <!--Boxicons v3.0.8 https://boxicons.com | License  https://docs.boxicons.com/free-->
+                        <path d="M17 2a2 2 0 1 0 0 4 2 2 0 1 0 0-4m-.35 9.46a2 2 0 0 0 1.52.7c.4 0 .81-.12 1.16-.38l2.76-1.97-1.16-1.63-2.76 1.97-1.96-2.28c-.43-.51-1.03-.86-1.69-.99l-3.65-.73c-.81-.16-1.65.2-2.09.9l-2.13 3.41 1.7 1.06 2.13-3.41 2.04.41L7.43 17H2v2h5.43c.7 0 1.36-.37 1.71-.97l1.92-3.2 5.14 1.03 1.83 6.41 1.92-.55-1.83-6.41a2 2 0 0 0-1.53-1.41l-3.01-.6 1.91-3.18 1.15 1.34Z"></path>
+                    </svg>
+                </div>
+                <div class="text">
+                    <h4>Out for Delivery</h4>
+                    <small id="time-transit">{{ order.transit_at|time:"g:i A"|default:"Waiting..." }}</small>
+                </div>
+            </div>
+
+            <!-- Stage 4 -->
+            <div class="step {% if order.delivered_at %}active{% endif %}" id="step-delivered">
+                <div class="icon"><i class='bx bxs-home-heart'></i></div>
+                <div class="text">
+                    <h4>Delivered</h4>
+                    <small id="time-delivered">{{ order.delivered_at|time:"g:i A"|default:"Waiting..." }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="delivery-instructions" style="margin-bottom: 25px; padding: 0 10px; text-align: center;">
+            <p style="font-size: 0.85rem; color: #555; line-height: 1.5; margin-bottom: 15px;">
+                Show order receipt to <b>{{ order.courier.username|default:"your courier" }}</b> or at the <b>Pickup Point</b> to collect your items.
+            </p>
+            <div style="background: #fffbe6; padding: 12px; border-radius: 8px; font-size: 0.8rem; color: #8a6d3b; text-align: left; display: flex; align-items: flex-start; gap: 8px;">
+                <i class='bx bx-info-circle' style="font-size: 1.2rem; margin-top: 1px;"></i> 
+                <span><b>Note:</b> Delivery will be left with the Hall Officer if you are not present.</span>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="reorder-btn" class="btn btn-home disabled" disabled onclick="replaceOrder()">
+                <i class='bx bx-refresh'></i> Reorder
+            </button>
+            <button id="cancel-btn" class="btn btn-cancel" onclick="customerCancel()">
+                <i class='bx bx-x-circle'></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- LIVE STATUS POLLING ---
+        let timerInterval;
+
+        const pollStatus = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/order-status/{{ order.ref }}/`);
+                const data = await res.json();
+
+                // Helper function to update a stage's UI
+                const updateStageUI = (stageId, timeId, timeValue) => {
+                    const stepEl = document.getElementById(stageId);
+                    const timeEl = document.getElementById(timeId);
+                    
+                    if (timeValue && stepEl && timeEl) {
+                        stepEl.classList.add('active');
+                        // Only update if it currently says "Waiting..." to avoid flickering
+                        if (timeEl.innerText.includes("Waiting") || timeEl.innerText === "--") {
+                            timeEl.innerText = timeValue; 
+                        }
+                    }
+                };
+
+                // 1. Update Packing Stage
+                updateStageUI('step-packing', 'time-packing', data.packing_at);
+
+                // 2. Update Transit Stage
+                updateStageUI('step-transit', 'time-transit', data.transit_at);
+
+                // 3. Update Delivered Stage
+                updateStageUI('step-delivered', 'time-delivered', data.delivered_at);
+                        
+                // 4. Handle Completion (Redirect to Success)
+                if (data.status === 'Delivered') {
+                    clearInterval(pollStatus);
+
+                    // Stop the countdown timer
+                    clearInterval(timerInterval);
+
+                    // Update UI feedback
+                    const timerDisplay = document.getElementById('main-timer');
+                    if(timerDisplay) {
+                        timerDisplay.innerHTML = "DELIVERED";
+                        timerDisplay.style.color = "var(--primary)";
+                    }
+                    
+                    // --- THE REDIRECT ---
+                    // Wait 4 seconds so they see the "Arrived" status, then redirect
+                    setTimeout(() => {
+                        window.location.href = "{% url 'payment_success' %}?ref={{ order.ref }}";
+                    }, 4000);
+                }
+
+                // 3. Handle Cancellation (Redirect to Failed)
+                if (data.status === 'Cancelled') {
+                    clearInterval(pollStatus);
+                    clearInterval(timerInterval);
+                    
+                    // Convert to lowercase to prevent case-matching bugs ('Courier' vs 'courier')
+                    const dynamicCancelledBy = data.cancelled_by ? String(data.cancelled_by).toLowerCase() : '';
+                    let outMessage = "The order was cancelled."; 
+
+                    if (dynamicCancelledBy === 'courier') {
+                        outMessage = data.courier_name ? `${data.courier_name} cancelled order` : "The courier cancelled the order.";
+                    } else if (dynamicCancelledBy === 'customer') {
+                        outMessage = "You cancelled the order.";
+                    }
+                    
+                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}`;
+                }
+            } catch (err) { 
+                console.error("Polling error:", err); 
+            }
+        }, 4000);
+
+        // We pull the 'accepted_at' time from Django and add 15 minutes (15 * 60 * 1000 ms)
+        // Safe Timer Initialization Engine
+        const rawAccepted = "{{ order.accepted_at|date:'M d, Y H:i:s' }}";
+        const rawCreated = "{{ order.created_at|date:'M d, Y H:i:s' }}";
+
+        // Fallback to creation timestamp if assignment timestamp does not yet exist
+        const baseTimeStr = rawAccepted.trim() !== "" ? rawAccepted : rawCreated;
+        const baseTimestamp = new Date(baseTimeStr).getTime();
+        const targetDate = baseTimestamp + (15 * 60 * 1000);
+
+        timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+            const timerDisplay = document.getElementById("main-timer");
+
+            if (distance > 0) {
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                // NEW TIME FORMATTING LOGIC
+                if (minutes > 0) {
+                    timerDisplay.innerHTML = `${minutes} mins ${seconds} sec`;
+                } else {
+                    timerDisplay.innerHTML = `${seconds} sec`;
+                }
+            } else {
+                clearInterval(timerInterval);
+                timerDisplay.innerHTML = "LATE";
+                timerDisplay.style.color = "var(--danger)";
+                document.getElementById('reorder-btn').classList.remove('disabled');
+                document.getElementById('reorder-btn').disabled = false;
+            }
+        }, 1000);
+
+        // 2. CANCEL LOGIC WITH ₦200 PENALTY WARNING & REDIRECT
+        async function customerCancel() {
+            // Check if the 'In Transit' step is active in the UI
+            const inTransit = document.getElementById('step-transit').classList.contains('active');
+            
+            let confirmationMsg = "Are you sure you want to cancel?";
+            if (inTransit) {
+                confirmationMsg += "\n\nNote: A ₦200 penalty will be added to your account because the courier is already in transit.";
+            }
+
+            if (confirm(confirmationMsg)) {
+                fetch(`/api/cancel-order-customer/{{ order.ref }}/`, {
+                    method: "POST",
+                    headers: { 
+                        "X-CSRFToken": "{{ csrf_token }}",
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Redirect customer to Error Page with local fallback text 
+                        let outMessage = "You cancelled the order.";
+                        window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}`;
+                    } else {
+                        alert("Something went wrong. Please try again.");
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+
+        // 4. THE REORDER LOGIC
+        function replaceOrder() {
+            // We take the items currently in this order and push them back to LocalStorage
+            const items = [
+                {% for item in order.items.all %}
+                { id: "{{ item.id }}", name: "{{ item.product_name }}", price: "{{ item.price }}", quantity: {{ item.quantity }}, image: "{{ item.product_image }}" },
+                {% endfor %}
+            ];
+            localStorage.setItem('groocyCart', JSON.stringify(items));
+            window.location.href = "{% url 'home' %}";
+        }
+    </script>
+</body>
+</html>
+
