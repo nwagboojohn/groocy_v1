@@ -355,12 +355,13 @@
                         <button class="accept-btn" onclick="acceptOrder('{{order.id}}', '{{ order.ref }}')">Accept</button>
                     </div>
                 </div>
-                {% empty %}
-                <div class="empty-state">
-                    <i class='bx bx-radar'></i>
-                    <p>Scanning for orders in your zones...</p>
-                </div>
                 {% endfor %}
+            </div>
+
+            <!-- ALWAYS render this so JavaScript can hide/show it -->
+            <div class="empty-state" style="{% if orders %}display: none;{% else %}display: block;{% endif %}">
+                <i class='bx bx-radar'></i>
+                <p>Scanning for orders in your zones...</p>
             </div>
         </div>
 
@@ -693,7 +694,7 @@
             }, 1000);
         }
 
-        setInterval(pollForOrders, 2000);
+        let pollInterval = setInterval(pollForOrders, 2000);
 
         // --- ACTIONS & UI TOGGLES ---
         function acceptOrder(orderId, orderRef) {
@@ -710,6 +711,9 @@
             .then(res => res.json())
             .then(data => {
                 if (data.status === "success") {
+                    // 2. FIXED: Stop the polling loop immediately so the accepted card doesn't vanish mid-redirect
+                    clearInterval(pollInterval);
+                    
                     showToast("Order Accepted! Redirecting to tracker...");
                     setTimeout(() => {
                         window.location.href = `/courier/track/${orderRef}/`;
@@ -717,11 +721,15 @@
                 } else {
                     showToast(data.message || "Order expired or taken by another courier");
                     const card = document.getElementById(`order-${numericId}`);
-                    if (card) card.remove();
-                    displayedOrderIds.delete(numericId);
-
-                    const countDisplay = document.getElementById('order-count');
-                    if (countDisplay) countDisplay.innerText = displayedOrderIds.size;
+                    if (card) {
+                        card.style.opacity = '0';
+                        setTimeout(() => {
+                            card.remove();
+                            displayedOrderIds.delete(numericId);
+                            const countDisplay = document.getElementById('order-count');
+                            if (countDisplay) countDisplay.innerText = displayedOrderIds.size;
+                        }, 300); // Added smooth fade-out instead of abrupt deletion
+                    }
                 }
             })
             .catch(err => showToast("Network error. Please try again."));

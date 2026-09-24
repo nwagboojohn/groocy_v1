@@ -530,12 +530,29 @@
 
         <!-- Action Buttons -->
         <div class="actions">
-            <button id="reorder-btn" class="btn btn-home disabled" disabled onclick="replaceOrder()">
-                <i class='bx bx-refresh'></i> Reorder
-            </button>
+            <a href="{% url 'home' %}" class="btn btn-home">
+                <i class='bx bx-home'></i> Back to Home
+            </a>
             <button id="cancel-btn" class="btn btn-cancel" onclick="customerCancel()">
                 <i class='bx bx-x-circle'></i> Cancel
             </button>
+        </div>
+
+        <!-- Custom Cancellation Modal -->
+        <div id="cancelConfirmationModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+            <div style="background: #fff; width: 90%; max-width: 400px; padding: 24px; border-radius: 16px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                <div style="width: 48px; height: 48px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; color: #ef4444; font-size: 24px;">
+                    <i class='bx bx-error-circle'></i>
+                </div>
+                <h3 style="margin: 0 0 8px 0; color: #111827; font-size: 1.1rem;">Cancel Order?</h3>
+                <p id="cancelModalText" style="font-size: 0.85rem; color: #6b7280; line-height: 1.5; margin-bottom: 20px;">
+                    Are you sure you want to cancel this order?
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="closeCancelModal()" style="flex: 1; padding: 10px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-weight: 600; color: #374151; cursor: pointer;">No, Keep It</button>
+                    <button onclick="confirmCustomerCancel()" style="flex: 1; padding: 10px; border: none; background: #ef4444; border-radius: 8px; font-weight: 600; color: #fff; cursor: pointer;">Yes, Cancel</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -615,7 +632,8 @@
                         outMessage = "You cancelled the order.";
                     }
                     
-                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}`;
+                    // Add &order_ref= and &user_type=
+                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}&order_ref={{ order.ref }}&user_type=customer`;
                 }
             } catch (err) { 
                 console.error("Polling error:", err); 
@@ -655,38 +673,50 @@
                     },
                     body: JSON.stringify({ reason: 'Timeout' }) 
                 }).finally(() => {
-                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(timeoutMsg)}`;
+                    // Add &order_ref= and &user_type=
+                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(timeoutMsg)}&order_ref={{ order.ref }}&user_type=customer`;
                 });
             }
         }, 1000);
 
         // Cancel Logic
-        async function customerCancel() {
-            const inTransit = document.getElementById('step-transit').classList.contains('active');
-            
-            let confirmationMsg = "Are you sure you want to cancel?";
+        function customerCancel() {
+            const transitStep = document.getElementById('step-transit');
+            const inTransit = transitStep ? transitStep.classList.contains('active') : false;
+            const textEl = document.getElementById('cancelModalText');
+
             if (inTransit) {
-                confirmationMsg += "\n\nNote: A ₦200 penalty will be added to your account because the courier is already in transit.";
+                textEl.innerHTML = "Your order is currently <b>In Transit</b>. Cancelling now will add a <b>₦500 cancellation fee</b> to your profile account and next order cart total.";
+            } else {
+                textEl.innerText = "Are you sure you want to cancel this order?";
             }
 
-            if (confirm(confirmationMsg)) {
-                fetch(`/api/cancel-order-customer/{{ order.ref }}/`, {
-                    method: "POST",
-                    headers: { 
-                        "X-CSRFToken": "{{ csrf_token }}",
-                        "Content-Type": "application/json"
-                    }
-                })
-                .then(response => {
-                    if (response.ok) {
-                        let outMessage = "You cancelled the order.";
-                        window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}`;
-                    } else {
-                        alert("Something went wrong. Please try again.");
-                    }
-                })
-                .catch(error => console.error('Error:', error));
-            }
+            document.getElementById('cancelConfirmationModal').style.display = 'flex';
+        }
+
+        function confirmCustomerCancel() {
+            fetch(`/api/cancel-order-customer/{{ order.ref }}/`, {
+                method: "POST",
+                headers: { 
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ reason: 'Manual' })
+            })
+            .then(response => {
+                if (response.ok) {
+                    let outMessage = "You cancelled the order.";
+                    // Add &order_ref= and &user_type=
+                    window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}&order_ref={{ order.ref }}&user_type=customer`;
+                } else {
+                    alert("Something went wrong. Please try again.");
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        function closeCancelModal() {
+            document.getElementById('cancelConfirmationModal').style.display = 'none';
         }
 
         // Reorder Logic

@@ -31,6 +31,7 @@ urlpatterns = [
 
     # Admin Logic (AJAX/POST)
     path('groocy-admin/add-product/', views.add_product, name='add_product'),
+    path('groocy-admin/products-sync/', views.products_sync_api, name='products_sync_api'),
     path('groocy-admin/edit-product/', views.edit_product_ajax, name='edit_product_ajax'),
     path('groocy-admin/delete-product/<int:pk>/', views.delete_product, name='delete_product'),
     path('edit-product/bulk-restock/', views.bulk_restock, name='bulk_restock'),
@@ -52,7 +53,7 @@ urlpatterns = [
     path('courier/api/toggle-status/', views.toggle_status, name='toggle_status'),
     # Courier Tracking url 
     path('courier/track/<str:ref>/', views.courier_track_order, name='courier_track_order'),
-    # Courier Cancel Order Url 
+    # Courier accept Order Url 
     path('courier/api/accept-order/<int:order_id>/', views.accept_order, name='accept_order'),
     # Courier Actions
     path('courier/api/update-stage/<int:order_id>/', views.update_order_stage, name='update_order_stage'),
@@ -61,6 +62,8 @@ urlpatterns = [
     
     # Payment Verification
     path('verify-payment/<str:ref>/', views.verify_payment, name='verify_payment'),
+    # The new checkout initialization route
+    path('checkout/process/', views.process_checkout, name='process_checkout'),
     # Url for Successful payment 
     path('payment-success/', views.payment_success_view, name='payment_success'),
     # URL for failed payment 
@@ -71,6 +74,10 @@ urlpatterns = [
     path('api/order-status/<int:order_id>/', views.customer_order_status_api, name='customer_order_status_api'),
     # Customer cancel order
     path('api/cancel-order-customer/<str:ref>/', views.cancel_order_customer, name='cancel_order_customer'),
+    # Reorder Items 
+    path('reorder/<str:order_ref>/', views.reorder_order, name='reorder_order'),
+    # Toggle Customer Debt 
+    path("api/toggle-debt-deferral/", views.toggle_debt_deferral, name="toggle_debt_deferral",),
     # Order Tracking Polling (For the JavaScript setInterval)
     path('api/order-status/<str:ref>/', views.get_order_status, name='get_order_status'),
     # Feedback

@@ -45,6 +45,262 @@ body {
     background-color: var(--bg-light);
 }
 
+/* ==========================================================================
+   Floating Center Mini Tracker (Simplified & Refined)
+   ========================================================================== */
+
+/* Outer Wrapper: Fixed top-center, pointer-events disabled for click-through */
+.mini-tracker-wrapper {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1500; /* Above normal content, below heavy modal backdrops */
+    width: calc(100% - 24px);
+    max-width: 460px;
+    pointer-events: none; /* Enables click-through for background elements */
+
+    /* ADDED: Flexbox properties to handle multiple orders stacking automatically */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Mini Tracker Card */
+.mini-tracker-card {
+    pointer-events: auto; /* Re-enable interactions inside the card */
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    
+    /* Enables smooth fading and sliding */
+    transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Class applied dynamically when an order completes or cancels */
+.mini-tracker-card.fade-out {
+    opacity: 0;
+    transform: translateY(-15px) scale(0.95);
+}
+
+.mini-tracker-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+    border-color: #d1d5db;
+}
+
+/* Header Bar */
+.mini-tracker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.mini-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.75rem;
+    color: #4b5563;
+}
+
+/* Pulse Indicator */
+.pulse-dot {
+    width: 7px;
+    height: 7px;
+    background-color: #16a34a;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+    animation: pulse-ring 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
+    flex-shrink: 0;
+}
+
+@keyframes pulse-ring {
+    0% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(22, 163, 74, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+    }
+}
+
+.mini-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mini-info-toggle {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.mini-info-toggle:hover {
+    color: #374151;
+    background: #f3f4f6;
+}
+
+.btn-track-mini {
+    background: #111827;
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.15s ease;
+}
+
+.btn-track-mini:hover {
+    background: #1f2937;
+}
+
+/* Collapsible Instruction Note */
+.mini-tracker-note-collapse {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+}
+
+.mini-tracker-note-collapse.open {
+    max-height: 80px;
+}
+
+.mini-tracker-note {
+    font-size: 0.72rem;
+    color: #856404;
+    background: #fff9db;
+    border: 1px solid rgb(255, 238, 186);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.mini-tracker-note i {
+    font-size: 0.85rem;
+    color: #856404;
+    flex-shrink: 0;
+}
+
+/* Timeline Container */
+.mini-timeline-container {
+    padding: 2px 0;
+}
+
+.mini-timeline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.mini-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    z-index: 1;
+}
+
+.mini-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.mini-step.active .mini-icon {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.step-label {
+    font-size: 0.63rem;
+    font-weight: 500;
+    color: #9ca3af;
+    transition: color 0.2s ease;
+}
+
+.mini-step.active .step-label {
+    color: #111827;
+    font-weight: 600;
+}
+
+/* Stage Lines (Reduced Thickness) */
+.mini-line {
+    flex: 1;
+    height: 1.5px; /* Thinner line connector */
+    background: #e5e7eb;
+    margin: 0 4px;
+    margin-bottom: 12px; /* Aligns line with step icons */
+    transition: background 0.2s ease;
+}
+
+.mini-line.active {
+    background: #16a34a;
+}
+
+/* Media Query: Responsive Mobile Adjustments */
+@media (max-width: 480px) {
+    .mini-tracker-wrapper {
+        top: 8px;
+        width: calc(100% - 16px);
+    }
+
+    .mini-tracker-card {
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .step-label {
+        display: none; /* Hide labels on mobile to keep height compact */
+    }
+
+    .mini-line {
+        margin-bottom: 0; /* Center lines when labels are hidden */
+    }
+
+    .mini-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 0.78rem;
+    }
+
+    .mini-status-badge {
+        font-size: 0.7rem;
+    }
+}
+
 /* Freezes background when redirecting order */
 .freeze-overlay {
     display: none;
@@ -72,7 +328,7 @@ body {
     position: fixed; /* Keep it fixed to handle scrolling content */
     left: 0;
     top: 0;
-    z-index: 2000;
+    z-index: 1200;
     overflow: auto;
     overflow-y: scroll;
     scrollbar-width: thin;
@@ -498,6 +754,63 @@ header input {
     border-radius: 20px;
     cursor: pointer;
     width: 100%;
+}
+
+/* Custom Sliding Switch Container */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    vertical-align: middle;
+}
+
+/* Hide default checkbox */
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* The Slider Track */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 26px;
+}
+
+/* The Sliding Knob */
+.slider::before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Checked State (ON) */
+input:checked + .slider {
+    background-color: #e53e3e; /* Red indicator for active debt inclusion */
+}
+
+input:checked + .slider::before {
+    transform: translateX(22px);
+}
+
+/* Focus / Hover accessibility ring */
+.switch input:focus-visible + .slider {
+    box-shadow: 0 0 0 2px rgba(229, 62, 62, 0.3);
 }
 
 .cart-drawer.open{

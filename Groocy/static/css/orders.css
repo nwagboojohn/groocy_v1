@@ -1,256 +1,294 @@
 :root {
-    --primary: #27ae60;
-    --bg-color: #f4f7f6;
-    --text-main: #1a1a1a;
-    --text-muted: #7f8c8d;
-    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    --primary: #10B981;
+    --primary-dark: #059669;
+    --bg-page: #F8FAFC;
+    --surface: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
 }
 
-*{
+* {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
-}
-
-a{
-    color: inherit;
-    text-decoration: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 body {
-    font-family: 'Sora', 'Poppins', sans-serif;
-    background-color: var(--bg-color);
+    background-color: var(--bg-page);
     color: var(--text-main);
-    margin: 0;
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
 }
 
-/* Back Link Styling */
-.back-link {
+.container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* Top Bar Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.back-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    color: var(--text-muted);
     text-decoration: none;
-    color: var(--text-muted);
     font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-    transition: all 0.2s ease;
+    font-weight: 500;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
 }
 
-.back-link i {
-    font-size: 1.2rem;
+.back-btn:hover {
+    color: var(--text-main);
+    border-color: #CBD5E1;
+    transform: translateX(-2px);
 }
 
-.back-link:hover {
-    color: var(--primary);
-    background-color: #e8f5e9; /* The soft green we defined earlier */
-    transform: translateX(-4px); /* Subtle nudge to the left */
-}
-
-
-/* style for content section */
-.content {
-    width: 100%;
-    max-width: 700px;
-    margin: 40px auto;
-    margin: 0 auto;
-    flex-grow: 1;
-    padding: 50px 5%;
-}
-
-/* Date Section Styling */
-.date-header {
-    font-size: 0.9rem;
+.page-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 25px 0 15px 5px;
+    color: var(--text-main);
 }
 
-/* Order Card Improvements */
-.order-card {
-    display: flex;
-    position: relative;
-    overflow: hidden;
-    justify-content: space-between;
-    align-items: center;
-    background: #ffffff;
-    padding: 16px;
-    border-radius: 14px;
-    margin: 12px 0;
-    box-shadow: var(--card-shadow);
-    border: 1px solid rgba(0,0,0,0.02);
-}
-
-.order-id {
-    display: block;
-    font-weight: 700;
-    font-size: 1rem;
-    margin-bottom: 4px;
-}
-
-.order-time {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    margin: 0;
-}
-
-.order-amount {
-    font-weight: 600;
-    color: var(--primary);
-    margin: 4px 0 0 0;
-}
-
-/* Status & Actions */
-.order-actions {
-    text-align: right;
+/* Orders Container */
+.orders-stack {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    gap: 16px;
+}
+
+/* Order Card */
+.order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.05);
+}
+
+/* Card Header Row */
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 14px;
+}
+
+.ref-group {
+    display: flex;
+    align-items: center;
     gap: 8px;
 }
 
-/* Base badge structure */
+.ref-number {
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-main);
+    background: #F1F5F9;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.pay-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.pay-online {
+    background: #EFF6FF;
+    color: #2563EB;
+}
+
+.pay-pod {
+    background: #F3E8FF;
+    color: #9333EA;
+}
+
+/* Card Body */
+.card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.info-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.package-icon {
+    width: 44px;
+    height: 44px;
+    background: #ECFDF5;
+    color: var(--primary-dark);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.meta-date {
+    font-size: 0.825rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.meta-price {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-align: right;
+}
+
+/* Card Footer & Status Badges */
+.card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+}
+
 .status-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 14px;
-    border-radius: 50px;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 50px;
     text-transform: capitalize;
 }
 
-/* 1. Accepted / Received (Waiting for action) */
-.status-badge.accepted,
-.status-badge.pending { 
-    background: #fff3cd; 
-    color: #856404; 
+/* Dynamic Status Colors */
+.status-badge.completed, .status-badge.delivered {
+    background: #ECFDF5;
+    color: #047857;
 }
 
-/* 2. Packing Order (In progress inside store) */
-.status-badge.packing,
-.status-badge.processing { 
-    background: #cce5ff; 
-    color: #004085; 
+.status-badge.transit, .status-badge.in-transit {
+    background: #FEF3C7;
+    color: #B45309;
 }
 
-/* 3. Out for Delivery (In transit across campus) */
-.status-badge.transit { 
-    background: #e2e5ff; 
-    color: #2b3db5; 
+.status-badge.pending {
+    background: #EFF6FF;
+    color: #1D4ED8;
 }
 
-/* 4. Successfully Delivered (Mission Complete) */
-.status-badge.delivered,
-.status-badge.ready { 
-    background: #daf9e1; 
-    color: #155724; 
+.status-badge.cancelled {
+    background: #FFE4E6;
+    color: #BE123C;
 }
 
-/* 5. Cancelled (Customer or Courier side abort) */
-.status-badge.cancelled { 
-    background: #fde4e4; 
-    color: #e74c3c; 
-}
-
-.status-wrapper { display: flex; align-items: center; gap: 6px; }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; }
-.status-dot.ready { background: #2ecc71; box-shadow: 0 0 8px #2ecc71; }
-.status-dot.pending { background: #f1c40f; }
-.status-text { font-size: 0.8rem; font-weight: 600; text-transform: capitalize; }
-.view-link-minimal { color: #4CAF50; font-size: 0.85rem; font-weight: 600; text-decoration: none; }
-
-.payment-label {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 15px 35px 5px 22px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    color: white;
-    text-transform: uppercase;
-    transform: translate(-37%, -15%) rotate(-45deg);
-    width: 150px;
-    text-align: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.label-online { background: #4CAF50; } /* Green for Paid */
-.label-pod { background: #ff9800; }    /* Orange for Pending POD */
-
-.card-footer {
-    display: flex;
-    justify-content: space-between;
+.view-btn {
+    display: inline-flex;
     align-items: center;
-    padding-top: 15px;
-    margin-top: 15px;
-    border-top: 1px solid #eee;
-}
-
-.view-details-btn {
+    gap: 4px;
+    color: var(--primary-dark);
     text-decoration: none;
-    color: #4CAF50;
+    font-size: 0.875rem;
     font-weight: 600;
-    font-size: 0.85rem;
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    transition: color 0.15s ease;
 }
 
-.order-icon {
-    width: fit-content;
-    background: #f0f0f0;
-    padding: 5px 10px;
-    border-radius: 10px;
-    margin-bottom: 7px;
-    font-size: 1.5rem;
-    color: #666;
+.view-btn:hover {
+    color: #047857;
 }
 
-.view-link {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    transition: color 0.2s;
-}
-
-.view-link:hover {
-    color: var(--primary);
-}
-
-.view-link i {
+.view-btn i {
     font-size: 1.1rem;
-    margin-left: 2px;
+    transition: transform 0.15s ease;
 }
 
-.empty-state{
+.view-btn:hover i {
+    transform: translateX(3px);
+}
+
+/* Empty State */
+.empty-box {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 48px 24px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    background: #F1F5F9;
+    color: var(--text-muted);
+    border-radius: 50%;
     display: flex;
-    gap: 10px;
     align-items: center;
     justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 16px;
 }
 
-.empty-state i{
-    font-size: 25px;
+.empty-title {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 6px;
 }
 
-.empty-state p{
-    font-size: 20px;
-    font-weight: 500;
+.empty-sub {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
 }
 
-@media(max-width: 655px){
-    .order-id {
-        font-size: 15px;
-    }
+.btn-shop {
+    display: inline-block;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: background 0.15s ease;
 }
 
-
+.btn-shop:hover {
+    background: var(--primary-dark);
+}

@@ -300,5 +300,7 @@ body {
     color: #333;
 }
 
-
+.item-preview:last-child{
+    border-bottom: none;
+}
 

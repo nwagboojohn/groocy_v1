@@ -3,7 +3,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Refreshes the page every 30 seconds
+    <meta http-equiv="refresh" content="30"> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Groocy | Campus Essentials</title>
     
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
@@ -19,6 +22,86 @@
 </head>
 
 <div id="toast" class="toast">{{ item.name }} added to bag! 🛒</div>
+
+{% if active_orders %}
+<!-- Floating Mini Tracker Container (Fixed Flexbox Wrapper) -->
+<div class="mini-tracker-wrapper" id="mini-tracker-wrapper">
+    
+    {% for order in active_orders %}
+    <div class="mini-tracker-card" id="tracker-{{ order.ref }}" data-order-ref="{{ order.ref }}" role="region" aria-label="Active Order Tracking">
+        
+        <!-- Header Bar: Order Info & Info Toggle -->
+        <div class="mini-tracker-header">
+            <div class="mini-status-badge">
+                <span class="pulse-dot"></span>
+                <span class="status-text">Order <b>#{{ order.ref|slice:":8" }}</b> in progress</span>
+            </div>
+            
+            <div class="mini-header-actions">
+                <!-- Pass the specific order.ref to the toggle function -->
+                <button type="button" class="mini-info-toggle" title="View Delivery Instructions" onclick="toggleMiniNote('{{ order.ref }}')">
+                    <i class='bx bx-info-circle'></i>
+                </button>
+                
+                <a href="{% url 'track_order' order.ref %}" class="btn-track-mini">
+                    <span>Track</span>
+                    <i class='bx bx-chevron-right'></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Collapsible Delivery Note (Dynamic ID) -->
+        <div class="mini-tracker-note-collapse" id="miniNoteCollapse-{{ order.ref }}">
+            <div class="mini-tracker-note">
+                <i class='bx bx-help-circle'></i>
+                <span>Delivery will be left with the Hall Officer if you are not present.</span>
+            </div>
+        </div>
+
+        <!-- Progress Timeline -->
+        <div class="mini-timeline-container">
+            <div class="mini-timeline">
+                <!-- Step 1: Accepted -->
+                <div class="mini-step active" id="mini-step-accepted-{{ order.ref }}" data-tooltip="Order Accepted">
+                    <div class="mini-icon"><i class='bx bxs-check-circle'></i></div>
+                    <span class="step-label">Accepted</span>
+                </div>
+                
+                <div class="mini-line {% if order.packing_at %}active{% endif %}" id="mini-line-packing-{{ order.ref }}"></div>
+
+                <!-- Step 2: Packing -->
+                <div class="mini-step {% if order.packing_at %}active{% endif %}" id="mini-step-packing-{{ order.ref }}" data-tooltip="Packing">
+                    <div class="mini-icon"><i class='bx bxs-package'></i></div>
+                    <span class="step-label">Packing</span>
+                </div>
+
+                <div class="mini-line {% if order.transit_at %}active{% endif %}" id="mini-line-transit-{{ order.ref }}"></div>
+
+                <!-- Step 3: Transit -->
+                <div class="mini-step {% if order.transit_at %}active{% endif %}" id="mini-step-transit-{{ order.ref }}" data-tooltip="In Transit">
+                    <div class="mini-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17 2a2 2 0 1 0 0 4 2 2 0 1 0 0-4m-.35 9.46a2 2 0 0 0 1.52.7c.4 0 .81-.12 1.16-.38l2.76-1.97-1.16-1.63-2.76 1.97-1.96-2.28c-.43-.51-1.03-.86-1.69-.99l-3.65-.73c-.81-.16-1.65.2-2.09.9l-2.13 3.41 1.7 1.06 2.13-3.41 2.04.41L7.43 17H2v2h5.43c.7 0 1.36-.37 1.71-.97l1.92-3.2 5.14 1.03 1.83 6.41 1.92-.55-1.83-6.41a2 2 0 0 0-1.53-1.41l-3.01-.6 1.91-3.18 1.15 1.34Z"></path>
+                        </svg>
+                    </div>
+                    <span class="step-label">Transit</span>
+                </div>
+
+                <div class="mini-line {% if order.delivered_at %}active{% endif %}" id="mini-line-delivered-{{ order.ref }}"></div>
+
+                <!-- Step 4: Delivered -->
+                <div class="mini-step {% if order.delivered_at %}active{% endif %}" id="mini-step-delivered-{{ order.ref }}" data-tooltip="Delivered">
+                    <div class="mini-icon"><i class='bx bxs-home-heart'></i></div>
+                    <span class="step-label">Delivered</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+    
+</div>
+{% endif %}
 
 <body>
     <div id="freezeOverlay" class="freeze-overlay">
@@ -142,83 +225,85 @@
                 </div>
             </section>
 
-            {% if out_of_stock_count > 0 %}
-            <div style="width: fit-content; background: #fff2f2; color: #d32f2f; padding:15px; border: 1px solid #ffdede; border-radius:12px; margin-bottom:10px; border-left: 5px solid #d32f2f;">
-                <i class='bx bxs-x-circle' style="vertical-align: middle;"></i> 
-                <b>Attention:</b> 
-                <span>({% for item in out_of_stock_items %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>
-                {% if out_of_stock_count == 1 %} is {% else %} are {% endif %} completely out of stock! 
+            <!-- Out of Stock Container -->
+            <div id="out-of-stock-banner-container">
+                {% if out_of_stock_count > 0 %}
+                <div style="width: fit-content; background: #fff2f2; color: #d32f2f; padding:15px; border: 1px solid #ffdede; border-radius:12px; margin-bottom:10px; border-left: 5px solid #d32f2f;">
+                    <i class='bx bxs-x-circle' style="vertical-align: middle;"></i> 
+                    <b>Attention:</b> 
+                    <span>({% for item in out_of_stock_items %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %})</span>
+                    {% if out_of_stock_count == 1 %} is {% else %} are {% endif %} completely out of stock! 
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
 
-            {% if low_stock_count > 0 %}
-            <div style="width: fit-content; background:#fff7ea; color:#e18a08; padding:15px; border-radius:12px; margin-bottom:20px; border: 1px solid #ffe4bc; border-left: 5px solid #e18a08;">
-                <i class='bx bxs-error-circle' style="vertical-align: middle;"></i> <b>Attention:</b> {{ low_stock_count }} {% if low_stock_count == 1 %} item is {% else %} items are {% endif %} low on stock! 
-                ({% for item in low_stock_items %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %})
+            <!-- Low Stock Container -->
+            <div id="low-stock-banner-container">
+                {% if low_stock_count > 0 %}
+                <div style="width: fit-content; background:#fff7ea; color:#e18a08; padding:15px; border-radius:12px; margin-bottom:20px; border: 1px solid #ffe4bc; border-left: 5px solid #e18a08;">
+                    <i class='bx bxs-error-circle' style="vertical-align: middle;"></i> 
+                    <b>Attention:</b> {{ low_stock_count }} {% if low_stock_count == 1 %} item is {% else %} items are {% endif %} low on stock! 
+                    ({% for item in low_stock_items %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %})
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
 
             <div id="productGrid" class="grid">
                 {% for item in products %}
-                <div class="card" data-name="{{ item.name|lower }}" data-category="{{ item.category|lower }}">
-                    <div class="image-container" style="position: relative;">
-                        {% if item.image %}
-                            <img src="{{ item.image.url }}" alt="{{ item.name }}" id="prod-img-{{item.id}}">
-                        {% else %}
-                            <img src="{% static 'images/placeholder.png' %}" alt="No image" id="prod-img-{{item.id}}">
-                        {% endif %}
-
-                        <!-- NEW: Packaging Unit Badge (Only shows if it's a Pack or Carton) -->
-                        {% if item.unit_type and item.unit_type != 'Piece' %}
-                            <span style="position: absolute; top: 100px; right: 10px; background: #673ab7; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
-                                <i class='bx bx-package'></i> {{ item.unit_type|upper }}
-                            </span>
-                        {% endif %}
-
-                        <!-- Existing Stock Badges -->
-                        {% if not item.is_in_stock %}
-                            <span style="position: absolute; top: 10px; right: 10px; background: #ff4d4d; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">SOLD OUT</span>
-                        {% elif item.instock < 10 %}
-                            <span style="position: absolute; top: 10px; right: 10px; background: #ff9800; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; animation: pulse 1.5s infinite;">LOW STOCK</span>
-                        {% endif %}
-                    </div>
-
-                    <h3 class="product-name">{{ item.name }}</h3>
+                <!-- Added id and data-stock for tracking changes -->
+                <div class="card product-card" id="product-card-{{ item.id }}" data-id="{{ item.id }}" data-stock="{{ item.instock }}" data-status="{{ item.is_in_stock|lower }}" data-name="{{ item.name|lower }}" data-category="{{ item.category|lower }}" data-category="{{ item.category|default:'' }}" data-price="{{ item.price }}" data-unit="{{ item.unit_type|default:'' }}" data-image="{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}">
                     
-                    <!-- 1. The user selects the unit -->
-                    <!-- <select id="unitSelect_{{ product.id }}">
-                        <option value="Piece">Piece (₦200)</option>
-                        <option value="Pack">Pack (₦2,400)</option>
-                        <option value="Carton">Carton (₦4,800)</option>
-                    </select> -->
+                    <!-- We wrap the inner content in a div to easily swap it when data changes -->
+                    <div class="card-inner">
+                        <div class="image-container" style="position: relative;">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}" id="prod-img-{{item.id}}">
+                            {% else %}
+                                <img src="{% static 'images/placeholder.png' %}" alt="No image" id="prod-img-{{item.id}}">
+                            {% endif %}
 
-                    <!-- NEW: Appended the unit type to the price -->
-                    <p class="product-price">
-                        ₦{{ item.price }} 
-                        <span style="font-size: 0.75rem; color: #888; font-weight: normal;">/ {{ item.unit_type|default:"piece"|lower }}</span>
-                    </p>
+                            {% if item.unit_type and item.unit_type != 'Piece' %}
+                                <span style="position: absolute; top: 100px; right: 10px; background: #673ab7; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+                                    <i class='bx bx-package'></i> {{ item.unit_type|upper }}
+                                </span>
+                            {% endif %}
 
-                    <div class="stock-info" style="margin-bottom: 12px;">
+                            {% if not item.is_in_stock %}
+                                <span style="position: absolute; top: 10px; right: 10px; background: #ff4d4d; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">SOLD OUT</span>
+                            {% elif item.instock < 10 %}
+                                <span style="position: absolute; top: 10px; right: 10px; background: #ff9800; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; animation: pulse 1.5s infinite;">LOW STOCK</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="product-name">{{ item.name }}</h3>
+                        
+                        <p class="product-price">
+                            ₦{{ item.price }} 
+                            <span style="font-size: 0.75rem; color: #888; font-weight: normal;">/ {{ item.unit_type|default:"piece"|lower }}</span>
+                        </p>
+
+                        <div class="stock-info" style="margin-bottom: 12px;">
+                            {% if item.is_in_stock %}
+                                <p style="font-size: 0.8rem; text-align: center; color: #666; background: #e9e9e9; margin: 0; padding: 5px 8px; border-radius: 5px;">
+                                    Available: <span class="quantity" style="font-weight: 600; color: #333;">{{ item.instock }}</span>
+                                </p>
+                            {% else %}
+                                <p style="font-size: 0.8rem; color: #ff4d4d; background: #ffeded; text-align: center; padding: 5px 8px; border-radius: 5px; font-weight: 600; margin: 0;">Restocking soon
+                                    <span class="quantity" style="display:none;">0</span>
+                                </p>
+                            {% endif %}
+                        </div>
+                        
                         {% if item.is_in_stock %}
-                            <p style="font-size: 0.8rem; text-align: center; color: #666; background: #e9e9e9; margin: 0; padding: 5px 8px; border-radius: 5px;">
-                                Available: <span class="quantity" style="font-weight: 600; color: #333;">{{ item.instock }}</span>
-                            </p>
+                            <button onclick="addToCartById('{{ item.id }}')">
+                                Add to Bag
+                            </button>
                         {% else %}
-                            <p style="font-size: 0.8rem; color: #ff4d4d; background: #ffeded; text-align: center; padding: 5px 8px; border-radius: 5px; font-weight: 600; margin: 0;">Restocking soon
-                                <span class="quantity" style="display:none;">0</span>
-                            </p>
+                            <button class="disabled-btn" style="background-color: #eee; color: #747474; cursor: not-allowed; border: 1px solid #ddd;" disabled>
+                                Out of Stock
+                            </button>
                         {% endif %}
                     </div>
-                    
-                    {% if item.is_in_stock %}
-                        <button onclick="addToCart('{{item.id}}', '{{item.name}}', '{{item.price}}', '{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/placeholder.png' %}{% endif %}', '{{ item.unit_type }}')">
-                            Add to cart
-                        </button>
-                    {% else %}
-                        <button class="disabled-btn" style="background-color: #eee; color: #747474; cursor: not-allowed; border: 1px solid #ddd;" disabled>
-                            Out of Stock
-                        </button>
-                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
@@ -250,14 +335,59 @@
             <hr id="cartDivider" style="margin-top: 15px;">
 
             <div class="cart-summary" id="cartSummarySection">
+                <!-- Dynamic Debt Container -->
+                <div id="debtContainer" style="display: none; background: #fff5f5; border: 1px solid #fed7d7; border-radius: 12px; padding: 12px 16px; margin: 15px 0;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="font-size: 0.82rem; font-weight: 600; color: #c53030;">Outstanding Debt</span>
+                                <button type="button" onclick="toggleDebtInfo()" style="background: none; border: none; padding: 0; color: #9b2c2c; font-size: 0.75rem; font-weight: 600; text-decoration: underline; cursor: pointer;">
+                                    (Why?)
+                                </button>
+                            </div>
+                            <span style="font-size: 0.95rem; font-weight: 700; color: #9b2c2c;">₦<span id="debtPrice">0.00</span></span>
+                        </div>
+
+                        {% if request.user.profile.has_used_debt_toggle %}
+                            <!-- Locked State: Deferral already used -->
+                            <span style="font-size: 0.75rem; font-weight: 700; color: #9b2c2c; background: #fed7d7; padding: 4px 8px; border-radius: 6px;">
+                                Mandatory
+                            </span>
+                            <!-- Keep a hidden checked input so your existing JS doesn't break -->
+                            <input type="checkbox" id="debtToggle" checked style="display: none;">
+                        {% else %}
+                            <!-- Sliding Switch: First time deferral available -->
+                            <label class="switch">
+                                <input type="checkbox" id="debtToggle" onchange="handleDebtToggle(this)">
+                                <span class="slider" id="toggleSlider"></span>
+                            </label>
+                        {% endif %}
+                    </div>
+
+                    <!-- Hidden "Why?" Explanation Box -->
+                    <div id="debtInfoBox" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #fbb6b6; font-size: 0.73rem; color: #742a2a; line-height: 1.35;">
+                        This fee is from a previous order canceled while the courier was in transit.<br><br>Please note that our system allows you to defer or untoggle this fee only once; subsequent orders will require mandatory payment.<br><br>Clearing this balance maintains your active Groocy status.
+                    </div>
+
+                    <p style="margin: 6px 0 0 0; font-size: 0.73rem; color: #742a2a; opacity: 0.9;">
+                        {% if request.user.profile.has_used_debt_toggle %}
+                            You have used your one-time deferral. This balance must be cleared with your current order.
+                        {% else %}
+                            Toggle ON to include and clear this debt with your current order. Toggle OFF to defer (allowed once).
+                        {% endif %}
+                    </p>
+                </div>
+
                 <div class="total-summary" style="color: #222222; font-size: 0.87rem; display: flex; align-items: center; justify-content: space-between; margin: 10px 0;">
                     <p>Sub-total :</p>
                     <p style="font-weight: 600;">₦<span id="subtotalPrice">0.00</span></p>
                 </div>
+
                 <div class="total-summary" style="color: #222222; font-size: 0.87rem; display: flex; align-items: center; justify-content: space-between; margin: 10px 0;">
                     <p>Shipping Fee :</p>
                     <p style="font-weight: 600;">₦<span id="shippingFee">0.00</span></p>
                 </div>
+
                 <div class="total-summary" style="color: #000; font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; margin: 10px 0;">
                     <p>Total :</p>
                     <p style="font-weight: 600;">₦<span id="totalPrice">0.00</span></p>
@@ -268,7 +398,30 @@
                 <i class='bx bx-info-circle'></i> <span id="minOrderText"></span>
             </div>
 
-            <div id="clear-cart-container" style="display: none;"></div>
+            <!-- Clear Cart Container (Redesigned) -->
+            <div id="clear-cart-container" style="margin-top: 15px; border: 1px solid #fecaca; background-color: #fef2f2; border-radius: 12px; padding: 12px;">
+                
+                <!-- Initial State: Icon + Text -->
+                <div id="clearCartInitial" onclick="document.getElementById('clearCartInitial').style.display='none'; document.getElementById('clearCartConfirm').style.display='flex';" style="display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #dc2626; font-size: 0.85rem; font-weight: 600; transition: opacity 0.3s ease;">
+                    <i class="bx bx-trash" style="font-size: 1.2rem;"></i>
+                    <span>Clear Cart</span>
+                </div>
+
+                <!-- Confirmation State: Hidden by default -->
+                <div id="clearCartConfirm" style="display: none; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 0.8rem; color: #991b1b; font-weight: 600;">Empty your bag?</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" onclick="document.getElementById('clearCartConfirm').style.display='none'; document.getElementById('clearCartInitial').style.display='flex';" style="background: #fff; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; color: #b91c1c; font-weight: 600; transition: background 0.2s;">
+                            Cancel
+                        </button>
+                        <!-- Replace 'clearCartFunction()' with your actual Javascript function for clearing the cart -->
+                        <button type="button" onclick="executeClearCart()" style="background: #dc2626; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; color: white; font-weight: 600; transition: background 0.2s;">
+                            Proceed
+                        </button>
+                    </div>
+                </div>
+
+            </div>
 
             <div class="payment-options" id="cartPaymentSection" style="margin-top: 15px;">
                 <p style="font-size: 0.8rem; color: #666; margin-bottom: 8px;">Select Payment Method:</p>
@@ -297,6 +450,64 @@
         </aside>
     </div>
 
+    <!-- Script for the Mini Tracker  -->
+    {% if active_order %}
+    <script>
+        // Toggle collapsible instruction note
+        function toggleMiniNote(orderRef) {
+            // Selects the specific note for the clicked order
+            const note = document.getElementById(`miniNoteCollapse-${orderRef}`);
+            if (note) {
+                note.classList.toggle('open');
+            }
+        }
+
+        // Live Status Polling
+        document.addEventListener("DOMContentLoaded", function() {
+            const pollMiniStatus = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/order-status/{{ active_order.ref }}/`);
+                    if (!res.ok) return;
+                    
+                    const data = await res.json();
+
+                    // Update Stage 2: Packing
+                    if (data.packing_at) {
+                        document.getElementById('mini-step-packing')?.classList.add('active');
+                        document.getElementById('mini-line-packing')?.classList.add('active');
+                    }
+
+                    // Update Stage 3: Transit
+                    if (data.transit_at) {
+                        document.getElementById('mini-step-transit')?.classList.add('active');
+                        document.getElementById('mini-line-transit')?.classList.add('active');
+                    }
+
+                    // Update Stage 4: Delivered
+                    if (data.delivered_at) {
+                        document.getElementById('mini-step-delivered')?.classList.add('active');
+                        document.getElementById('mini-line-delivered')?.classList.add('active');
+                    }
+
+                    // Remove tracker on completion or cancellation
+                    if (data.status === 'Delivered' || data.status === 'Cancelled') {
+                        clearInterval(pollMiniStatus);
+                        const trackerWrapper = document.getElementById('mini-tracker-wrapper');
+                        if (trackerWrapper) {
+                            trackerWrapper.style.opacity = '0';
+                            trackerWrapper.style.transition = 'opacity 0.5s ease';
+                            setTimeout(() => trackerWrapper.remove(), 500);
+                        }
+                    }
+                } catch (err) {
+                    console.error("Mini-tracker status polling error:", err);
+                }
+            }, 4000);
+        });
+    </script>
+    {% endif %}
+
+    <!-- General Script  -->
     <script>
         // --- 1. Cart Management ---
         let cart = JSON.parse(localStorage.getItem('groocyCart')) || [];
@@ -313,23 +524,40 @@
             }, 2000);
         }
 
-        // Added 'image' parameter
-        function addToCart(id, name, price, image, unit_type = 'Piece') {
-            // 1. Find the specific card and stock element
-            const card = document.querySelector(`.card[data-name="${name.toLowerCase()}"]`);
-            const stockElement = card ? card.querySelector('.quantity') : null;
-
-            // Validation: If the UI element is missing, we can't check stock safely
-            if (!stockElement) {
-                console.error("Could not find stock element for", name);
+        // Safe helper function to trigger cart additions using card data-attributes
+        function addToCartById(productId) {
+            const card = document.getElementById(`product-card-${productId}`) || document.querySelector(`.card[data-id="${productId}"]`);
+            if (!card) {
+                console.error("Could not find card for product ID:", productId);
                 return;
             }
 
-            // 2. Parse current available stock
-            const availableStock = parseInt(stockElement.innerText);
+            const name = card.getAttribute('data-name');
+            const price = card.getAttribute('data-price');
+            const image = card.getAttribute('data-image');
+            const unit = card.getAttribute('data-unit') || 'Piece';
+
+            addToCart(productId, name, price, image, unit);
+        }
+
+        function addToCart(id, name, price, image, unit_type = 'Piece') {
+            // 1. Find the specific card directly by ID (prevents name casing & string quote bugs)
+            const card = document.getElementById(`product-card-${id}`) || document.querySelector(`.card[data-id="${id}"]`);
+            
+            if (!card) {
+                console.error("Could not find card for product:", name);
+                return;
+            }
+
+            // 2. Read available stock directly from the card attribute
+            const availableStock = parseInt(card.getAttribute('data-stock')) || 0;
 
             // 3. Find if the item is already in the cart
-            const existingItem = cart.find(item => item.id === id && item.unit_type === unit_type);
+            const existingItem = cart.find(item => 
+                (String(item.id) === String(id) || item.name.trim().toLowerCase() === name.trim().toLowerCase()) && 
+                String(item.unit_type).toLowerCase() === String(unit_type).toLowerCase()
+            );
+
             const currentQtyInCart = existingItem ? existingItem.quantity : 0;
 
             // 4. Stock Validation
@@ -343,11 +571,10 @@
                 return;
             }
 
-            // 5. Add or Increment (Logic is perfect here)
+            // 5. Add or Increment
             if (existingItem) {
                 existingItem.quantity += 1; 
             } else {
-                // Ensure price is a number; remove any commas or currency symbols if they exist
                 const cleanPrice = typeof price === 'string' ? parseFloat(price.replace(/[^0-9.]/g, '')) : price;
                 cart.push({ id, name, price: cleanPrice, image, quantity: 1, unit_type });
             }
@@ -356,17 +583,25 @@
             localStorage.setItem('groocyCart', JSON.stringify(cart));
             updateCartUI();
             showToast(`${name} added to bag! 🛒`);
+
+            // 7. Sync session
+            if (typeof syncCartToSession === 'function') {
+                syncCartToSession();
+            }
         }
 
         async function syncCartToSession() {
             try {
+                // Safe check to ensure 'cart' exists and is an array before stringifying
+                const currentCart = (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart : [];
+
                 await fetch('/sync-cart/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRFToken': getCookie('csrftoken'), 
                     },
-                    body: JSON.stringify({ cart: cart })
+                    body: JSON.stringify({ cart: currentCart })
                 });
             } catch (error) {
                 console.error("Cart sync failed:", error);
@@ -388,8 +623,75 @@
             }
             return cookieValue;
         }
+                
 
-        // Function to clear cart
+        // Backend-provided variables
+        const userDebt = parseFloat("{{ user_debt|default:'0.00' }}");
+        // Check if the backend strictly locked the toggle because they already used their one chance
+        const hasUsedToggleLimit = "{{ request.user.profile.has_used_debt_toggle }}" === "True";
+        
+        // The local state of the frontend toggle. 
+        // If they hit their limit, we force deferDebt to false (meaning they MUST pay it).
+        // Otherwise, we load their saved preference.
+        let deferDebt = hasUsedToggleLimit ? false : ("{{ request.user.profile.defer_cancellation_debt }}" === "True");
+
+        // Dynamic Toggle Handler: Allows switching ON and OFF at will
+        document.addEventListener("DOMContentLoaded", function () {
+            const debtToggle = document.getElementById('debtToggle');
+            if (debtToggle && !hasUsedToggleLimit) {
+                // Toggle is checked when NOT deferred (customer pays debt now)
+                debtToggle.checked = !deferDebt;
+                updateSliderStyle(debtToggle.checked);
+            }
+        });
+
+        function updateSliderStyle(isChecked) {
+            const slider = document.getElementById('toggleSlider');
+            if (slider) {
+                slider.style.backgroundColor = isChecked ? '#e53e3e' : '#e5e5e5';
+            }
+        }
+
+        function toggleDebtInfo() {
+            const infoBox = document.getElementById('debtInfoBox');
+            if (infoBox) {
+                infoBox.style.display = infoBox.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function handleDebtToggle(checkbox) {
+            // If the system locked it, prevent them from changing it
+            if (hasUsedToggleLimit) {
+                return; 
+            }
+
+            deferDebt = !checkbox.checked;
+            updateSliderStyle(checkbox.checked)
+
+            // 1. Recalculate total UI display in real-time
+            updateCartUI();
+
+            // 2. Persist user preference to backend
+            fetch('/api/toggle-debt-deferral/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ defer: deferDebt })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    // Revert state if backend blocked it
+                    alert(data.error);
+                    location.reload(); // Reloads page to render the mandatory locked view
+                }
+            })
+            .catch(err => console.error("Error syncing debt toggle:", err));
+        }
+
+        // Function to Clear Cart
         let isConfirmingClear = false;
 
         function updateCartUI() {
@@ -404,14 +706,11 @@
             const headerBadge = document.getElementById('cartCountBadge');
             const mobileBadge = document.getElementById('mobileCartBadge');
 
-            // Section toggles
             const cartDivider = document.getElementById('cartDivider');
             const cartSummarySection = document.getElementById('cartSummarySection');
             const cartPaymentSection = document.getElementById('cartPaymentSection');
 
-            // 1. EMPTY CART STATE
             if (!cart || cart.length === 0) {
-                // Render Empty State Graphic + Text
                 container.innerHTML = `
                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 20px; text-align: center;">
                         <div style="width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
@@ -421,33 +720,28 @@
                         <p style="margin: 6px 0 0 0; font-size: 0.82rem; color: #6b7280; max-width: 200px;">Looks like you haven't added anything to your bag yet.</p>
                     </div>
                 `;
-
-                // Hide cart drawer summary and payment options
                 if (cartDivider) cartDivider.style.display = "none";
                 if (cartSummarySection) cartSummarySection.style.display = "none";
                 if (cartPaymentSection) cartPaymentSection.style.display = "none";
 
-                // Reset & hide supplementary controls
                 if (subtotalSpan) subtotalSpan.innerText = "0.00";
                 if (shippingSpan) shippingSpan.innerText = "0.00";
                 if (totalSpan) totalSpan.innerText = "0.00";
                 if (headerBadge) headerBadge.style.display = "none";
                 if (mobileBadge) mobileBadge.style.display = "none";
                 if (minOrderMsg) minOrderMsg.style.display = "none";
-                
+
+                // Just hides the clear cart container without wiping its inner HTML code!
                 if (clearBtnContainer) {
                     clearBtnContainer.style.display = 'none';
-                    clearBtnContainer.innerHTML = '';
                 }
                 return;
             }
 
-            // 2. ACTIVE CART STATE (Items Present)
             if (cartDivider) cartDivider.style.display = "block";
             if (cartSummarySection) cartSummarySection.style.display = "block";
             if (cartPaymentSection) cartPaymentSection.style.display = "block";
 
-            // Subtotal Calculation & Minimum Order Check
             let subtotal = cart.reduce((sum, item) => sum + parseFloat(item.price * item.quantity), 0);
 
             if (subtotal > 0 && subtotal < 1000) {
@@ -464,19 +758,40 @@
                 checkoutBtn.disabled = false;
             }
 
-            // Dynamic Shipping Fee
-            let shippingFee = 0;
-            if (subtotal > 10000) {
-                shippingFee = 500;
-            } else if (subtotal > 2500) {
-                shippingFee = 300;
-            } else {
-                shippingFee = 200;
-            }
-
+            let shippingFee = subtotal > 10000 ? 500 : (subtotal > 2500 ? 300 : 200);
             let total = subtotal + shippingFee;
 
-            // Render Cart Items
+            // Debt calculation & toggle logic
+            const debtContainer = document.getElementById('debtContainer');
+            const debtPriceSpan = document.getElementById('debtPrice');
+
+            if (userDebt > 0) {
+                debtContainer.style.display = "block";
+                debtPriceSpan.innerText = userDebt.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+                // Add debt to total when NOT deferred (Toggle is ON)
+                // Note: If hasUsedToggleLimit is True, deferDebt is forced to False at the top of the file,
+                // so this will ALWAYS add the debt to the total.
+                if (!deferDebt) {
+                    total += userDebt;
+                }
+            } else {
+                debtContainer.style.display = "none";
+            }
+
+            // Show Clear Cart Button and Reset its State
+            if (clearBtnContainer) {
+                clearBtnContainer.style.display = "block"; 
+                
+                // Always reset to the initial "Clear Cart" view when UI updates
+                const initialView = document.getElementById('clearCartInitial');
+                const confirmView = document.getElementById('clearCartConfirm');
+                if (initialView && confirmView) {
+                    initialView.style.display = 'flex';
+                    confirmView.style.display = 'none';
+                }
+            }
+
             container.innerHTML = cart.map((item, index) => {
                 const isBulk = item.unit_type === 'Pack' || item.unit_type === 'Carton';
                 const badgeBg = isBulk ? '#7c3aed' : '#e5e7eb';
@@ -503,7 +818,6 @@
                 `;
             }).join('');
 
-            // Update Badges
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             if (headerBadge) {
                 headerBadge.innerText = totalItems;
@@ -514,39 +828,11 @@
                 mobileBadge.style.display = "block";
             }
 
-            // Clear Cart Button & Confirmation UI
-            if (clearBtnContainer) {
-                clearBtnContainer.style.display = 'block';
-
-                if (isConfirmingClear) {
-                    clearBtnContainer.innerHTML = `
-                        <div style="display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: space-between; background-color: #fff1f2; border: 1px dashed #fca5a5; padding: 10px 12px; border-radius: 8px; margin-top: 15px;">
-                            <span style="font-size: 0.8rem; color: #e11d48; font-weight: 600;">Empty entire bag?</span>
-                            <div style="display: flex; gap: 8px;">
-                                <button onclick="cancelClearCart()" style="background-color: #ffffff; color: #4b5563; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Cancel</button>
-                                <button onclick="executeClearCart()" style="background-color: #e11d48; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Yes, Clear</button>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    clearBtnContainer.innerHTML = `
-                        <button onclick="requestClearCart()" style="display: flex; align-items: center; justify-content: center; width: 100%; gap: 6px; background-color: #fef2f2; color: #ef4444; border: 1px dashed #fca5a5; padding: 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 15px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            Clear Bag
-                        </button>
-                    `;
-                }
-            }
-
-            // Update Totals
-            subtotalSpan.innerText = subtotal.toLocaleString(undefined, {minimumFractionDigits: 2});
-            shippingSpan.innerText = shippingFee.toLocaleString(undefined, {minimumFractionDigits: 2});
-            totalSpan.innerText = total.toLocaleString(undefined, {minimumFractionDigits: 2});
+            subtotalSpan.innerText = subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 });
+            shippingSpan.innerText = shippingFee.toLocaleString(undefined, { minimumFractionDigits: 2 });
+            totalSpan.innerText = total.toLocaleString(undefined, { minimumFractionDigits: 2 });
         }
-
+        
         // --- GLOBALLY SCOPED HELPER FUNCTIONS --- //
 
         function requestClearCart() {
@@ -848,63 +1134,49 @@
         
         // --- 5. Paystack Integration ---
         async function payWithPaystack() {
-            // 1. Check if Address is set in the database (passed via Django context)
             const userAddress = "{{ user.profile.address }}";
 
             if (!userAddress || userAddress === "None" || userAddress === "") {
                 alert("📍 Please set your delivery address before checking out!");
-                openAddressModal(); // Force the modal open
+                openAddressModal();
                 return;
             }
 
             const btnText = document.getElementById('btnText');
             const btnSpinner = document.getElementById('btnSpinner');
             const payBtn = document.getElementById('payButton');
-            const freezeOverlay = document.getElementById('freezeOverlay');
 
-            // 2. Calculate subtotal once using parseFloat
             let subtotal = cart.reduce((sum, item) => sum + parseFloat(item.price * item.quantity), 0);
-            const MIN_ORDER_AMOUNT = 1000; // Set your limit here
+            const MIN_ORDER_AMOUNT = 1000;
 
-            // 3. Check if the subtotal meets the minimum requirement
             if (subtotal < MIN_ORDER_AMOUNT) {
-                // We use a friendly alert, or you could show a red error message on the page
                 alert(`🛒 Your cart total is ₦${subtotal.toLocaleString()}. Please you can't purchase items less than ₦${MIN_ORDER_AMOUNT}.`);
                 return;
             }
 
-            // 4. Single check for empty cart
-            if (subtotal <= 0){
-                return alert("Your cart is empty, Please add item to cart!")
+            if (subtotal <= 0) {
+                return alert("Your cart is empty, Please add item to cart!");
             }
 
-            // 5. Dynamic Shipping Fee Logic
-            let shippingFee = 0;
+            let shippingFee = subtotal > 10000 ? 500 : (subtotal > 2500 ? 300 : 200);
+            let totalPayable = subtotal + shippingFee;
 
-            if (subtotal > 0) {
-                if (subtotal > 10000) {
-                    shippingFee = 500;
-                } else if (subtotal > 2500) {
-                    shippingFee = 300;
-                } else {
-                    shippingFee = 200; // Default base shipping
-                }
+            // Add debt to total payable if NOT deferred
+            if (userDebt > 0 && !deferDebt) {
+                totalPayable += userDebt;
             }
 
-            // Show loading State
             btnText.innerHTML = "Processing...";
-            if(btnSpinner) btnSpinner.style.display = "inline-block";
-            payBtn.disabled = true; // Prevent multiple clicks
+            if (btnSpinner) btnSpinner.style.display = "inline-block";
+            payBtn.disabled = true;
 
-            // 6. Calculate total and convert to Kobo
-            let totalInKobo = Math.round((subtotal + shippingFee) * 100)
+            // Convert Total to Kobo
+            let totalInKobo = Math.round(totalPayable * 100);
 
-            // SYNC DATA TO DJANGO SESSION FIRST
             try {
                 await syncCartToSession();
             } catch (err) {
                 alert("Error syncing cart. Please try again.");
-                // Reset button
                 btnText.innerText = "Checkout";
                 payBtn.disabled = false;
                 return;
@@ -915,81 +1187,97 @@
                 email: '{{ user.email }}',
                 amount: totalInKobo,
                 currency: 'NGN',
-                onClose: function() {
-                    // Reset button if they close the window without paying
+                onClose: function () {
                     btnText.innerText = "Checkout";
-                    if(btnSpinner) btnSpinner.style.display = "none";
+                    if (btnSpinner) btnSpinner.style.display = "none";
                     payBtn.disabled = false;
                 },
-                callback: function(response) {
-                    // 1. Show the Wait Modal
+                callback: function (response) {
                     document.getElementById('waitingModal').style.display = 'flex';
                     document.body.style.overflow = 'hidden';
+                    localStorage.removeItem('groocyCart');
 
-                    // 2. Clear Cart and Redirect
-                    localStorage.removeItem('groocyCart'); // Clear cart on success
-
-                    // 3. SILENTLY trigger the verification in the background 
-                    // This creates the Order object in the DB so the polling has something to check
                     fetch("/verify-payment/" + response.reference + "/", {
                         method: 'GET',
                         headers: {
-                            'X-Requested-With': 'XMLHttpRequest' // Forces Django to send fast JsonResponse
+                            'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
                     .then(() => {
-                        // 4. Now that the order exists in the DB, start looking for a courier
                         startCourierWaitPolling(response.reference);
                     })
-                    .catch(err => { 
+                    .catch(err => {
                         console.error("Order creation failed", err);
-                        // Fallback in case of emergency network drop
                         window.location.href = `/track-order/${response.reference}/`;
-                    });         
+                    });
                 }
             });
             handler.openIframe();
         }
 
+        // Polls accepted order and redirects customer to tracking page
         function startCourierWaitPolling(orderRef) {
             let seconds = 0;
             const timerElement = document.getElementById('waitTimer');
 
             const pollInterval = setInterval(async () => {
-                seconds++;
+                seconds += 5;
                 let mins = Math.floor(seconds / 60);
                 let secs = seconds % 60;
                 
-                // FIX: Guard clause to prevent "innerText of null"
                 if (timerElement) {
                     timerElement.innerText = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
                 }
 
                 try {
-                    // We call a verify endpoint that also checks courier assignment
                     const res = await fetch(`/api/order-status/${orderRef}/`);
                     const data = await res.json();
 
-                    // If a courier has been assigned (courier name exists)
-                    if (data.courier_name && data.courier_name !== "") {
+                    // 1. Courier found and accepted
+                    if (data.courier_name && data.courier_name !== "" && data.courier_name !== "Courier") {
                         clearInterval(pollInterval);
                         
-                        // Show a quick success message before redirecting
-                        const modalTitle = document.querySelector('#waitingModal h3') || document.querySelector('#waitModal h3');
-                        const modalText = document.querySelector('#waitingModal p') || document.querySelector('#waitModal p');
+                        const modalTitle = document.querySelector('#waitingModal h3');
+                        const modalText = document.querySelector('#waitingModal p');
                         
-                        if(modalTitle) modalTitle.innerText = "Courier Found!";
-                        if(modalText) modalText.innerText = `${data.courier_name} is handling your order. Redirecting...`;
+                        if (modalTitle) modalTitle.innerText = "Courier Found!";
+                        if (modalText) modalText.innerText = `${data.courier_name} is handling your order. Redirecting...`;
                         
                         setTimeout(() => {
                             window.location.href = `/track-order/${orderRef}/`;
                         }, 2000);
+                        return;
                     }
+
+                    // 2. Server timeout state reached OR 120-second timer expired
+                    if (data.status === 'Timeout' || seconds >= 120) {
+                        clearInterval(pollInterval);
+                        showTimeoutModal(data.ref || orderRef);
+                        return;
+                    }
+
                 } catch (err) {
                     console.error("Polling error:", err);
                 }
-            }, 5000); // Poll every 5 seconds
+            }, 5000);
         }
+
+        // Display Timeout Modal 
+        function showTimeoutModal(orderRef) {
+            const waitingModal = document.getElementById('waitingModal');
+            if (waitingModal) waitingModal.style.display = 'none';
+
+            const timeoutModal = document.getElementById('timeoutModal');
+            const reorderBtn = document.getElementById('timeoutReorderBtn');
+            
+            if (reorderBtn) {
+                reorderBtn.href = `/reorder/${orderRef}/`;
+            }
+            if (timeoutModal) {
+                timeoutModal.style.display = 'flex';
+            }
+        }
+
 
         // Initialize UI when the DOM is fully loaded
         document.addEventListener('DOMContentLoaded', () => {
@@ -1032,6 +1320,256 @@
         };
     </script>
 
+    <!-- REAL-TIME CATALOG SYNC SCRIPT -->
+    <script>
+        async function syncProducts() {
+            try {
+                const response = await fetch('/groocy-admin/products-sync/');
+                if (!response.ok) return;
+                const data = await response.json();
+                
+                const productGrid = document.getElementById('productGrid');
+                const outOfStockItems = [];
+                const lowStockItems = [];
+
+                data.products.forEach(product => {
+                    // --- 1. TRACK INVENTORY FOR BANNERS ---
+                    if (!product.is_in_stock || product.instock <= 0) {
+                        outOfStockItems.push(product.name);
+                    } else if (product.instock < 10) {
+                        lowStockItems.push(product.name);
+                    }
+
+                    // --- 2. PREPARE PRODUCT DATA ---
+                    const existingCard = document.getElementById(`product-card-${product.id}`);
+                    const fallbackImg = "{% static 'images/placeholder.png' %}";
+                    
+                    const imgUrl = product.image_url ? product.image_url : fallbackImg;
+                    const prodUnit = product.unit_type || '';
+                    const prodCategory = product.category || '';
+                    const prodStatus = product.is_in_stock ? 'true' : 'false';
+                    const prodPrice = String(product.price);
+                    const prodStock = parseInt(product.instock) || 0;
+                    
+                    const unitBadgeHTML = (prodUnit && prodUnit.toLowerCase() !== 'piece') 
+                        ? `<span style="position: absolute; top: 100px; right: 10px; background: #673ab7; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.15);"><i class='bx bx-package'></i> ${prodUnit.toUpperCase()}</span>` : '';
+                    
+                    let stockBadgeHTML = '';
+                    if (prodStatus === 'false' || prodStock <= 0) {
+                        stockBadgeHTML = `<span style="position: absolute; top: 10px; right: 10px; background: #ff4d4d; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">SOLD OUT</span>`;
+                    } else if (prodStock < 10) {
+                        stockBadgeHTML = `<span style="position: absolute; top: 10px; right: 10px; background: #ff9800; color: white; padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; animation: pulse 1.5s infinite;">LOW STOCK</span>`;
+                    }
+
+                    const stockInfoHTML = (prodStatus === 'true' && prodStock > 0)
+                        ? `<p style="font-size: 0.8rem; text-align: center; color: #666; background: #e9e9e9; margin: 0; padding: 5px 8px; border-radius: 5px;">Available: <span class="quantity" style="font-weight: 600; color: #333;">${prodStock}</span></p>`
+                        : `<p style="font-size: 0.8rem; color: #ff4d4d; background: #ffeded; text-align: center; padding: 5px 8px; border-radius: 5px; font-weight: 600; margin: 0;">Restocking soon<span class="quantity" style="display:none;">0</span></p>`;
+
+                    // Clean button call using only the product ID
+                    const buttonHTML = (prodStatus === 'true' && prodStock > 0)
+                        ? `<button onclick="addToCartById('${product.id}')">Add to Bag</button>`
+                        : `<button class="disabled-btn" style="background-color: #eee; color: #747474; cursor: not-allowed; border: 1px solid #ddd;" disabled>Out of Stock</button>`;
+
+                    const innerHTMLString = `
+                        <div class="image-container" style="position: relative;">
+                            <img src="${imgUrl}" alt="${product.name}" id="prod-img-${product.id}">
+                            ${unitBadgeHTML}
+                            ${stockBadgeHTML}
+                        </div>
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-price">₦${prodPrice} <span style="font-size: 0.75rem; color: #888; font-weight: normal;">/ ${prodUnit.toLowerCase() || 'piece'}</span></p>
+                        <div class="stock-info" style="margin-bottom: 12px;">${stockInfoHTML}</div>
+                        ${buttonHTML}
+                    `;
+
+                    // --- 3. COMPARE AND UPDATE UI ---
+                    if (existingCard) {
+                        const hasChanged = (
+                            parseInt(existingCard.getAttribute('data-stock')) !== prodStock ||
+                            existingCard.getAttribute('data-status') !== prodStatus ||
+                            existingCard.getAttribute('data-price') !== prodPrice ||
+                            existingCard.getAttribute('data-name') !== product.name ||
+                            existingCard.getAttribute('data-unit') !== prodUnit ||
+                            existingCard.getAttribute('data-image') !== imgUrl ||
+                            existingCard.getAttribute('data-category') !== prodCategory
+                        );
+
+                        if (hasChanged) {
+                            existingCard.querySelector('.card-inner').innerHTML = innerHTMLString;
+                            
+                            existingCard.setAttribute('data-stock', prodStock);
+                            existingCard.setAttribute('data-status', prodStatus);
+                            existingCard.setAttribute('data-price', prodPrice);
+                            existingCard.setAttribute('data-name', product.name);
+                            existingCard.setAttribute('data-unit', prodUnit);
+                            existingCard.setAttribute('data-image', imgUrl);
+                            existingCard.setAttribute('data-category', prodCategory);
+                        }
+                    } else {
+                        const newCard = document.createElement('div');
+                        newCard.className = 'card product-card';
+                        newCard.id = `product-card-${product.id}`;
+                        newCard.setAttribute('data-id', product.id);
+                        newCard.setAttribute('data-stock', prodStock);
+                        newCard.setAttribute('data-status', prodStatus);
+                        newCard.setAttribute('data-price', prodPrice);
+                        newCard.setAttribute('data-name', product.name);
+                        newCard.setAttribute('data-unit', prodUnit);
+                        newCard.setAttribute('data-image', imgUrl);
+                        newCard.setAttribute('data-category', prodCategory);
+                        
+                        const innerWrapper = document.createElement('div');
+                        innerWrapper.className = 'card-inner';
+                        innerWrapper.innerHTML = innerHTMLString;
+                        
+                        newCard.appendChild(innerWrapper);
+                        productGrid.appendChild(newCard);
+                    }
+                });
+
+                // --- 4. REDRAW BANNERS ---
+                const outOfStockContainer = document.getElementById('out-of-stock-banner-container');
+                if (outOfStockContainer) {
+                    if (outOfStockItems.length > 0) {
+                        const verb = outOfStockItems.length === 1 ? 'is' : 'are';
+                        outOfStockContainer.innerHTML = `
+                            <div style="width: fit-content; background: #fff2f2; color: #d32f2f; padding:15px; border: 1px solid #ffdede; border-radius:12px; margin-bottom:10px; border-left: 5px solid #d32f2f;">
+                                <i class='bx bxs-x-circle' style="vertical-align: middle;"></i> 
+                                <b>Attention:</b> 
+                                <span>(${outOfStockItems.join(', ')})</span>
+                                ${verb} completely out of stock! 
+                            </div>
+                        `;
+                    } else {
+                        outOfStockContainer.innerHTML = '';
+                    }
+                }
+
+                const lowStockContainer = document.getElementById('low-stock-banner-container');
+                if (lowStockContainer) {
+                    if (lowStockItems.length > 0) {
+                        const nounPhrase = lowStockItems.length === 1 ? 'item is' : 'items are';
+                        lowStockContainer.innerHTML = `
+                            <div style="width: fit-content; background:#fff7ea; color:#e18a08; padding:15px; border-radius:12px; margin-bottom:20px; border: 1px solid #ffe4bc; border-left: 5px solid #e18a08;">
+                                <i class='bx bxs-error-circle' style="vertical-align: middle;"></i> 
+                                <b>Attention:</b> ${lowStockItems.length} ${nounPhrase} low on stock! 
+                                (${lowStockItems.join(', ')})
+                            </div>
+                        `;
+                    } else {
+                        lowStockContainer.innerHTML = '';
+                    }
+                }
+
+            } catch (error) {
+                console.error("Product sync failed:", error);
+            }
+        }
+
+        // Check for inventory updates every 5 seconds
+        setInterval(syncProducts, 5000);
+    </script>
+
+    <!-- Script for reordering items -->
+    {% if just_reordered and request.session.cart %}
+    {{ request.session.cart|json_script:"server-cart-data" }}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            try {
+                const rawData = document.getElementById('server-cart-data').textContent;
+                const serverCartObj = JSON.parse(rawData);
+
+                if (serverCartObj && Object.keys(serverCartObj).length > 0) {
+                    cart = Object.values(serverCartObj);
+                    localStorage.setItem('groocyCart', JSON.stringify(cart));
+
+                    if (typeof updateCartUI === 'function') {
+                        updateCartUI();
+                    }
+
+                    // FIX: Changed syncCart() to syncCartToSession()
+                    if (typeof syncCartToSession === 'function') {
+                        syncCartToSession();
+                    }
+                }
+            } catch (err) {
+                console.error("Error restoring reorder cart:", err);
+            }
+        });
+    </script>
+    {% endif %}
+
+    <!-- Updating MiniTracker Stages every 4secs  -->
+    <script>
+        function pollHomeMiniTrackers() {
+            const trackerCards = document.querySelectorAll('.mini-tracker-card');
+            if (!trackerCards.length) return;
+
+            trackerCards.forEach(async (card) => {
+                const ref = card.getAttribute('data-order-ref');
+                if (!ref) return;
+
+                try {
+                    const response = await fetch(`/api/order-status/${ref}/`);
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+
+                    // 1. Update Stages Live
+                    if (data.packing_at) {
+                        document.getElementById(`mini-step-packing-${ref}`)?.classList.add('active');
+                        document.getElementById(`mini-line-packing-${ref}`)?.classList.add('active');
+                    }
+                    if (data.transit_at) {
+                        document.getElementById(`mini-step-transit-${ref}`)?.classList.add('active');
+                        document.getElementById(`mini-line-transit-${ref}`)?.classList.add('active');
+                    }
+                    if (data.delivered_at) {
+                        document.getElementById(`mini-step-delivered-${ref}`)?.classList.add('active');
+                        document.getElementById(`mini-line-delivered-${ref}`)?.classList.add('active');
+                    }
+
+                    // 2. Handle Order Completion or Cancellation with Specific Messages
+                    const currentStatus = data.status ? data.status.toLowerCase() : '';
+
+                    if (currentStatus === 'cancelled' || currentStatus === 'timeout' || currentStatus === 'failed') {
+                        
+                        let outMessage = "The order was cancelled."; 
+
+                        // Check if it's a timeout
+                        if (currentStatus === 'timeout') {
+                            outMessage = "Order was automatically cancelled because the delivery time elapsed.";
+                        } 
+                        // Otherwise, handle manual cancellations
+                        else {
+                            const dynamicCancelledBy = data.cancelled_by ? String(data.cancelled_by).toLowerCase() : '';
+
+                            if (dynamicCancelledBy === 'courier') {
+                                outMessage = data.courier_name ? `${data.courier_name} cancelled the order.` : "The courier cancelled the order.";
+                            } else if (dynamicCancelledBy === 'customer') {
+                                outMessage = "You cancelled the order.";
+                            }
+                        }
+
+                        // Redirect to error page with the specific message
+                        window.location.href = `{% url 'payment_error' %}?error=${encodeURIComponent(outMessage)}&ref=${ref}`;
+                    } 
+                    else if (currentStatus === 'delivered') {
+                        // Redirect to success page
+                        window.location.href = "{% url 'payment_success' %}";
+                    }
+
+                } catch (error) {
+                    console.error(`Polling error for order ${ref}:`, error);
+                }
+            });
+        }
+
+        // Run live updates every 4 seconds
+        setInterval(pollHomeMiniTrackers, 4000);
+    </script>
+
     <div class="drawer-overlay" id="drawerOverlay" onclick="toggleCartDrawer()"></div>
 
     <!-- Waiting for Courier Modal -->
@@ -1045,6 +1583,37 @@
             <!-- <div id="assignmentStatus" style="margin-top: 15px; font-weight: 600; color: #4CAF50;">
                 Status: Waiting for acceptance
             </div> -->
+        </div>
+    </div>
+
+    <!-- Timeout Container / Modal -->
+    <div id="timeoutModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:3000; align-items:center; justify-content:center; text-align:center; color: #333;">
+        <div style="background: #ffffff; padding: 32px 24px; border-radius: 16px; width: 90%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);">
+            
+            <!-- Status Icon -->
+            <div style="width: 64px; height: 64px; background: #fff8e6; color: #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 32px;">
+                <i class='bx bx-time-five'></i>
+            </div>
+            
+            <h3 style="margin: 0 0 8px; font-family: 'Sora', sans-serif; font-size: 1.25rem; color: #111827; font-weight: 700;">
+                Courier Assignment Timeout
+            </h3>
+            
+            <p style="color: #4b5563; font-size: 0.875rem; line-height: 1.5; margin: 0 0 24px;">
+                We were unable to connect your request with an available courier on campus within the allocation window. No charges were made to your account. You can easily attempt to place the order again or return to the main menu.
+            </p>
+            
+            <!-- Side-by-Side Flex Buttons -->
+            <div style="display: flex; gap: 10px; width: 100%;">
+                <a href="{% url 'home' %}" style="flex: 1; background: #f3f4f6; color: #374151; padding: 12px 10px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 0.875rem; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">
+                    Return Home
+                </a>
+                
+                <a id="timeoutReorderBtn" href="#" style="flex: 1.2; background: #16a34a; color: #ffffff; padding: 12px 10px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 0.875rem; display: flex; align-items: center; justify-content: center; gap: 4px; transition: background 0.2s;">
+                    <i class='bx bx-refresh' style='font-size: 1.1rem;'></i> Reorder Items
+                </a>
+            </div>
+            
         </div>
     </div>
 
