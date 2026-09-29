@@ -1,4 +1,5 @@
 {% load static %}
+{% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,7 +88,7 @@
             <div id="detailsModal" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h3>Items to Pack ({{ order.items.count }})</h3>
+                        <h3>Items to Pack ({{ total_items_count }})</h3>
                         <i class='bx bx-x' onclick="toggleDetailsModal()" style="cursor: pointer;"></i>
                     </div>
                     <div class="order-items">
@@ -112,7 +113,7 @@
                                     </p>
                                 </div>
                             </div>
-                            <span style="font-weight: 600; font-size: 0.88rem; color: #333;">₦{{ item.get_total_item_price }}</span>
+                            <span style="font-weight: 600; font-size: 0.88rem; color: #333;">₦{{ item.get_total_item_price|intcomma }}</span>
                         </div>
                         {% empty %}
                         <div style="padding: 20px; text-align: center; color: #777;">
@@ -136,7 +137,7 @@
 
             <div class="footer-actions">
                 <button class="cancel-link" data-stage="Cancelled" id="cancel-mission-btn">Cancel Mission</button>
-                <div class="total-pill">Total: ₦{{ order.amount }}</div>
+                <div class="total-pill">Subtotal: ₦{{ subtotal|intcomma }}</div>
             </div>
         </div>
     </div>
@@ -276,6 +277,22 @@
                 isUpdatingStage = false;
             });
         }
+
+        // Automatic Green Line Fill Script for Update Stage
+        function updateTimelineFill() {
+            const activeSteps = document.querySelectorAll('.step-row.active');
+            const fillLine = document.getElementById('fill');
+            if (!fillLine || activeSteps.length === 0) return;
+
+            // Calculate progress percentage based on completed stages (3 stages total)
+            const totalStages = document.querySelectorAll('.step-row').length;
+            const progressPercent = ((activeSteps.length - 1) / (totalStages - 1)) * 100;
+            
+            fillLine.style.height = `${Math.min(100, Math.max(0, progressPercent))}%`;
+        }
+
+        // Call on page load
+        document.addEventListener('DOMContentLoaded', updateTimelineFill);
 
         function toggleDetailsModal() {
             const modal = document.getElementById('detailsModal');

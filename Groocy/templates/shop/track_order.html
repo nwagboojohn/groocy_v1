@@ -1,4 +1,5 @@
 {% load static %}
+{% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -432,9 +433,13 @@
             <button type="button" class="order-items-header" id="toggle-items-btn" aria-expanded="false" onclick="toggleOrderItems()">
                 <div class="header-title">
                     <i class='bx bx-shopping-bag'></i>
-                    <span>Items Ordered ({{ order.items.count }})</span>
+                    <span>Items Ordered ({{ total_items_count }})</span>
                 </div>
-                <i class='bx bx-chevron-down toggle-icon' id="toggle-icon"></i>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <!-- Subtotal displayed on header -->
+                    <span style="font-weight: 700; color: #2e7d32; font-size: 0.9rem;">₦{{ subtotal|intcomma }}</span>
+                    <i class='bx bx-chevron-down toggle-icon' id="toggle-icon"></i>
+                </div>
             </button>
             
             <div class="order-items-content collapsed" id="items-content">
@@ -454,7 +459,7 @@
                                 </small>
                             </div>
                         </div>
-                        <span class="item-price">₦{{ item.get_total_item_price }}</span>
+                        <span class="item-price">₦{{ item.get_total_item_price|intcomma }}</span>
                     </div>
                     {% endfor %}
                 </div>

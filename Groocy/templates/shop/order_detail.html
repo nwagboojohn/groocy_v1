@@ -175,12 +175,22 @@
                 {% else %}
                     <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                         <span>Subtotal</span>
+                        <!-- Note: If your order.amount includes the debt, you may want to calculate the exact subtotal in your Django views and pass it directly (e.g., {{ order.subtotal }}) rather than doing complex template math here. -->
                         <span>₦{{ order.amount|add:"-200"|floatformat:2|intcomma }}</span>
                     </div>
+                    
                     <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                         <span>Delivery Fee</span>
                         <span>₦200.00</span>
                     </div>
+                    
+                    <!-- New Debt Container -->
+                    {% if order.debt_amount %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px; color: #d32f2f;">
+                        <span>Previous Debt Paid</span>
+                        <span>₦{{ order.debt_amount|floatformat:2|intcomma }}</span>
+                    </div>
+                    {% endif %}
                 {% endif %}
                 <p style="font-size: 0.75rem; color: #999; margin: 0;">
                     Recipient: {{ order.user.username }} <br>

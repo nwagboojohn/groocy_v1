@@ -396,6 +396,13 @@ def verify_payment(request, ref):
                 
             base_order_cost = subtotal + fee
             
+            # --- NEW: Calculate exact debt paid in this specific transaction ---
+            # If they paid more than the base cost, the difference is the debt they cleared.
+            # If they deferred, this will safely evaluate to 0.00.
+            debt_paid = naira_amount - base_order_cost
+            if debt_paid < 0:
+                debt_paid = Decimal("0.00") # Safety net
+
             # Create the Order object
             # Wrap database modifications in an atomic transaction
             with transaction.atomic():
@@ -408,6 +415,7 @@ def verify_payment(request, ref):
                     address=current_address, # Snapshots the address at time of purchase. This "freezes" the address for this specific order
                     amount=naira_amount,
                     shipping_fee=fee, # Saves the fee separately
+                    debt_amount=debt_paid,
                     ref=ref,
                     status='Accepted', 
                     verified=True,
@@ -1273,7 +1281,15 @@ def update_order_stage(request, order_id):
 
 @login_required
 def customer_track_order(request, ref):
-    order = get_object_or_404(Order, ref=ref)
+    order = get_object_or_404(Order.objects.prefetch_related('items'), ref=ref)
+
+    # Calculate pure Subtotal (Sum of item prices only)
+    raw_subtotal = sum(item.price * item.quantity for item in order.items.all())
+    # Format with commas
+    subtotal = f"{raw_subtotal}"
+
+    # Calculate Total Items (Sum of all item quantities)
+    total_items_count = sum(item.quantity for item in order.items.all())
     
     # Sync timer for customer as well
     remaining_time = 900 
@@ -1283,7 +1299,9 @@ def customer_track_order(request, ref):
 
     return render(request, 'shop/track_order.html', {
         'order': order,
-        'remaining_time': remaining_time
+        'remaining_time': remaining_time,
+        'total_items_count': total_items_count,
+        'subtotal': subtotal,
     })
 
 
@@ -1474,15 +1492,25 @@ def courier_logout(request):
 def courier_track_order(request, ref):
     order = get_object_or_404(Order.objects.prefetch_related('items'), ref=ref)
     
+    # 1. Calculate pure Subtotal (Sum of product items only)
+    raw_subtotal = sum(item.price * item.quantity for item in order.items.all())
+    # Format with commas (e.g., 15000 -> 15,000)
+    subtotal = f"{raw_subtotal:,}"
+    
+    # 2. Calculate Total Items to Pack (Sum of all item quantities, e.g. 2 Sardines + 1 Indomie = 3)
+    total_items_count = sum(item.quantity for item in order.items.all())
+    
     # Backend Timer Fix: Calculate exact remaining time
-    remaining_time = 900 # Default 15 mins
+    remaining_time = 900  # Default 15 mins
     if order.accepted_at:
         time_elapsed = (now() - order.accepted_at).total_seconds()
         remaining_time = max(0, int(900 - time_elapsed))
 
     return render(request, 'courier/courier_tracking.html', {
         'order': order,
-        'remaining_time': remaining_time
+        'remaining_time': remaining_time,
+        'subtotal': subtotal,
+        'total_items_count': total_items_count,
     })
 
 

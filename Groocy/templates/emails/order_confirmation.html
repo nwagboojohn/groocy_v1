@@ -92,10 +92,19 @@
                             <td colspan="2" style="padding: 10px 5px; text-align: right; font-size: 14px;">Subtotal:</td>
                             <td style="padding: 10px 5px; text-align: right; font-size: 14px;">₦{{ amount_naira|add:"-200"|floatformat:2 }}</td>
                         </tr>
+                        
                         <tr style="color: #333;">
                             <td colspan="2" style="padding: 5px 5px; text-align: right; font-size: 14px;">Delivery Fee:</td>
                             <td style="padding: 5px 5px; text-align: right; font-size: 14px;">₦200.00</td>
                         </tr>
+                        
+                        <!-- New Debt Table Row -->
+                        {% if debt_amount %}
+                        <tr style="color: #d32f2f;">
+                            <td colspan="2" style="padding: 5px 5px; text-align: right; font-size: 14px;">Previous Debt Paid:</td>
+                            <td style="padding: 5px 5px; text-align: right; font-size: 14px;">₦{{ debt_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
                     {% endif %}
 
                     <tr style="font-weight: bold; color: #333;">

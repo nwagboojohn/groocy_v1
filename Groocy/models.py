@@ -17,6 +17,7 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
+
 class Product(models.Model):
     name = models.CharField(max_length=200)
     price = models.DecimalField(
@@ -56,6 +57,13 @@ class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     courier = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='deliveries')
     amount = models.PositiveIntegerField()
+    # Add this field to lock in the debt paid for this specific receipt
+    debt_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, default=Decimal("0.00"),
+        help_text="Records the exact cancellation debt paid during this order."
+    )
+    
+    ref = models.CharField(max_length=200, unique=True)
     shipping_fee = models.PositiveIntegerField(default=0)
     ref = models.CharField(max_length=200, unique=True)
     verified = models.BooleanField(default=False)
