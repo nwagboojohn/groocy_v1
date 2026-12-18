@@ -1,0 +1,294 @@
+:root {
+    --primary: #10B981;
+    --primary-dark: #059669;
+    --bg-page: #F8FAFC;
+    --surface: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* Top Bar Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+    color: var(--text-main);
+    border-color: #CBD5E1;
+    transform: translateX(-2px);
+}
+
+.page-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Orders Container */
+.orders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Order Card */
+.order-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.05);
+}
+
+/* Card Header Row */
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 14px;
+}
+
+.ref-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ref-number {
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-main);
+    background: #F1F5F9;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.pay-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.pay-online {
+    background: #EFF6FF;
+    color: #2563EB;
+}
+
+.pay-pod {
+    background: #F3E8FF;
+    color: #9333EA;
+}
+
+/* Card Body */
+.card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.info-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.package-icon {
+    width: 44px;
+    height: 44px;
+    background: #ECFDF5;
+    color: var(--primary-dark);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.meta-date {
+    font-size: 0.825rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.meta-price {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-align: right;
+}
+
+/* Card Footer & Status Badges */
+.card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 50px;
+    text-transform: capitalize;
+}
+
+/* Dynamic Status Colors */
+.status-badge.completed, .status-badge.delivered {
+    background: #ECFDF5;
+    color: #047857;
+}
+
+.status-badge.transit, .status-badge.in-transit {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.status-badge.pending {
+    background: #EFF6FF;
+    color: #1D4ED8;
+}
+
+.status-badge.cancelled {
+    background: #FFE4E6;
+    color: #BE123C;
+}
+
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--primary-dark);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+.view-btn:hover {
+    color: #047857;
+}
+
+.view-btn i {
+    font-size: 1.1rem;
+    transition: transform 0.15s ease;
+}
+
+.view-btn:hover i {
+    transform: translateX(3px);
+}
+
+/* Empty State */
+.empty-box {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 48px 24px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    background: #F1F5F9;
+    color: var(--text-muted);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 16px;
+}
+
+.empty-title {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.empty-sub {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.btn-shop {
+    display: inline-block;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 24px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.btn-shop:hover {
+    background: var(--primary-dark);
+}

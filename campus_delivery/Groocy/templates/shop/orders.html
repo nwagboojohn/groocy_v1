@@ -1,0 +1,84 @@
+{% load static %}
+{% load tz %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Groocy</title>
+    
+    <!-- Icons & Fonts -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{% static 'css/orders.css' %}">
+    <link rel="shortcut icon" href="{% static 'images/groocy-head-logo.png' %}" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Navigation Header -->
+        <header class="page-header">
+            <a href="{% url 'home' %}" class="back-btn">
+                <i class='bx bx-chevron-left'></i> Home
+            </a>
+            <h1 class="page-title">My Orders</h1>
+        </header>
+
+        <!-- Orders List -->
+        <main class="orders-stack">
+            {% for order in orders %}
+            <article class="order-card">
+                <!-- Top Row: Reference & Payment Method -->
+                <div class="card-header">
+                    <div class="ref-group">
+                        <span class="ref-number">REF: {{ order.ref|truncatechars:12|upper }}</span>
+                    </div>
+                    <span class="pay-pill {% if order.payment_method == 'Online' %}pay-online{% else %}pay-pod{% endif %}">
+                        {{ order.payment_method }}
+                    </span>
+                </div>
+
+                <!-- Middle Row: Icon, Date & Price -->
+                <div class="card-body">
+                    <div class="info-group">
+                        <div class="package-icon">
+                            <i class='bx bx-package'></i>
+                        </div>
+                        <div>
+                            <p style="font-weight: 600; font-size: 0.95rem;">Order Details</p>
+                            <p class="meta-date">{{ order.created_at|date:"D, d M Y" }} • {{ order.created_at|date:"g:i A" }}</p>
+                        </div>
+                    </div>
+                    <div class="meta-price">
+                        ₦{{ order.amount|intcomma }}
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Status Pill & Action Button -->
+                <div class="card-footer">
+                    <span class="status-badge {% if order.status == 'In Transit' %}transit{% else %}{{ order.status|lower }}{% endif %}">
+                        <i class='bx bx-radio-circle-marked'></i> {{ order.status }}
+                    </span>
+                    <a href="{% url 'order_detail' order.ref %}" class="view-btn">
+                        View Details <i class='bx bx-right-arrow-alt'></i>
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            <!-- Empty State -->
+            <div class="empty-box">
+                <div class="empty-icon">
+                    <i class='bx bx-shopping-bag'></i>
+                </div>
+                <p class="empty-title">No orders found</p>
+                <p class="empty-sub">You haven't placed any orders with Groocy yet.</p>
+                <a href="{% url 'home' %}" class="btn-shop">Start Shopping</a>
+            </div>
+            {% endfor %}
+        </main>
+    </div>
+
+</body>
+</html>

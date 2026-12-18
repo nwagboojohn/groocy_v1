@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Issue | Groocy</title>
+    <link rel="shortcut icon" href="{% static 'images/groocy-head-logo.png' %}" type="image/x-icon">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #fff5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            padding: 20px 16px;
+        }
+        .status-card {
+            background: #ffffff;
+            padding: 40px 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            border-top: 5px solid #ff4d4d;
+            border-left: 1px solid #f0f0f0;
+            border-right: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            background: #ffebee;
+            color: #d32f2f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+        }
+        .status-card h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 10px;
+        }
+        .error-desc {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .notice-box {
+            background: #fffcfc;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #ffeaea;
+            margin-bottom: 28px;
+            color: #d32f2f;
+            font-size: 0.825rem;
+            line-height: 1.4;
+        }
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .actions-flex {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 16px;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            border: 1px solid #333;
+            flex: 1;
+            white-space: nowrap;
+        }
+        /* Filled Minimalist Style (#333) */
+        .btn-fill {
+            background: #333;
+            color: #ffffff;
+        }
+        .btn-fill:hover {
+            background: #000;
+            border-color: #000;
+        }
+        /* Unfilled Minimalist Style (#333 border) */
+        .btn-outline {
+            background: transparent;
+            color: #333;
+        }
+        .btn-outline:hover {
+            background: #f4f4f4;
+        }
+        .support-link {
+            display: inline-block;
+            color: #888;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 4px;
+            transition: color 0.2s ease;
+        }
+        .support-link:hover {
+            color: #333;
+        }
+
+        /* Mobile Breakpoints */
+        @media (max-width: 380px) {
+            .status-card {
+                padding: 30px 20px;
+            }
+            .actions-flex {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="status-card">
+        <div class="icon-circle">
+            <i class='bx bx-x'></i>
+        </div>
+        
+        <h1>Order Cancelled</h1>
+        
+        <p class="error-desc">
+            {{ error_message|default:request.GET.error|default:"Something went wrong with your transaction." }}
+        </p>
+        
+        <div class="notice-box">
+            No money was charged from your account. If it was, it will be refunded automatically by your bank.
+        </div>
+
+        <div class="button-group">
+            {% if request.GET.user_type == 'courier' %}
+                <a href="{% url 'courier_dashboard' %}" class="btn btn-fill">
+                    Back to Dashboard
+                </a>
+            {% else %}
+                <div class="actions-flex">
+                    {% if order_ref %}
+                        <a href="{% url 'reorder_order' order_ref %}" class="btn btn-outline">
+                            <i class='bx bx-refresh' style="font-size: 1.2rem; margin-right: 4px;"></i> Reorder
+                        </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'home' %}" class="btn btn-fill">
+                        Return Home
+                    </a>
+                </div>
+            {% endif %}
+            
+            <a href="mailto:groocy01@gmail.com" class="support-link">
+                Contact Support
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>
+
